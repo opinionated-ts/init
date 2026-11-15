@@ -1,0 +1,23 @@
+export const config = {
+  errors: {
+    invalidJson: "The configuration file contains invalid JSON.",
+    invalidShape: "The configuration does not match the supported format.",
+    unknownOption: "The configuration contains an unsupported option.",
+    missingProject: "Project configuration is required.",
+    missingPackageName: "A package name is required.",
+    invalidPackageName: "Enter a valid npm package name.",
+    missingDescription: "A package description is required.",
+    invalidDestination: "Enter a valid destination path.",
+    unsupportedProjectType: "Only package projects are supported.",
+    unsupportedRuntime: "The selected runtime is not supported.",
+    unsupportedPackageManager: "The selected package manager is not supported.",
+    incompatiblePackageManager: "The selected package manager is not supported by this runtime.",
+    invalidVersion: "Enter an exact version in major.minor.patch format.",
+    invalidLicense: "Select MIT, Apache-2.0, or no license.",
+    invalidTool: "The selected tool is not supported.",
+    invalidFeature: "The feature value must be enabled or disabled.",
+    invalidPrePush: "Select tests or coverage for pre-push validation.",
+    invalidEcosystemPackage: "Select a supported Opinionated TS package.",
+    duplicateEcosystemPackage: "An Opinionated TS package cannot be selected more than once.",
+  },
+} as const;
