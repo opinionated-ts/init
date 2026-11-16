@@ -1,0 +1,79 @@
+export const ProjectFeature = {
+  TypeCheck: "typeCheck",
+  CSpell: "cspell",
+  Commitlint: "commitlint",
+  Lefthook: "lefthook",
+  GitHubRelease: "release.github",
+  NpmRelease: "release.npm",
+} as const;
+
+export type ProjectFeature = (typeof ProjectFeature)[keyof typeof ProjectFeature];
+
+interface ConditionalResource {
+  features?: readonly ProjectFeature[];
+}
+
+export interface ProjectFileResource extends ConditionalResource {
+  path: string;
+  content: string;
+  override?: boolean;
+}
+
+export interface ProjectFileFragment extends ConditionalResource {
+  path: string;
+  content: string;
+  separator?: string;
+}
+
+export interface ProjectDependencyResource extends ConditionalResource {
+  name: string;
+  version: string;
+  override?: boolean;
+}
+
+export interface ProjectScriptResource extends ConditionalResource {
+  name: string;
+  command: string;
+  override?: boolean;
+}
+
+export type PermissionAccess = "read" | "write" | "none";
+
+export interface ProjectPermissionResource extends ConditionalResource {
+  scope: string;
+  permission: string;
+  access: PermissionAccess;
+  override?: boolean;
+}
+
+export interface ProjectResourceSet {
+  files?: readonly ProjectFileResource[];
+  fragments?: readonly ProjectFileFragment[];
+  hooks?: readonly ProjectFileResource[];
+  workflows?: readonly ProjectFileResource[];
+  dependencies?: readonly ProjectDependencyResource[];
+  devDependencies?: readonly ProjectDependencyResource[];
+  scripts?: readonly ProjectScriptResource[];
+  permissions?: readonly ProjectPermissionResource[];
+}
+
+export interface ProjectResourceBundles {
+  shared: ProjectResourceSet;
+  runtime: ProjectResourceSet;
+  projectType: ProjectResourceSet;
+}
+
+export interface GeneratedProjectFile {
+  path: string;
+  content: string;
+}
+
+export interface ProjectPlan {
+  files: GeneratedProjectFile[];
+  package: {
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+    scripts: Record<string, string>;
+  };
+  permissions: Record<string, Record<string, PermissionAccess>>;
+}
