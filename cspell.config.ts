@@ -16,6 +16,7 @@ export default defineConfig({
 
   words: [
     ...cspellConfig.words,
+    "endgroup",
     // Custom words here
   ],
 
