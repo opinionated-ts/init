@@ -110,6 +110,53 @@ describe("createPackageResources", () => {
     });
   });
 
+  it("adds dependencies and starter files only for selected ecosystem packages", () => {
+    const resultConfig = createConfig({
+      ecosystemPackages: ["@opinionated-ts/result"],
+    });
+    const resultResources = createPackageResources(
+      resultConfig,
+      resolveProjectToolchain(resultConfig),
+    );
+
+    expect(resultResources.dependencies).toEqual([
+      { name: "@opinionated-ts/result", version: "^1.0.0" },
+    ]);
+    expect(fileContent(resultResources, "src/lib/result.ts")).toContain(
+      'from "@opinionated-ts/result"',
+    );
+    expect(fileContent(resultResources, "src/lib/errors.ts")).toBeUndefined();
+
+    const bunConfig = createConfig({
+      ecosystemPackages: ["@opinionated-ts/result", "@opinionated-ts/error-factory"],
+    });
+    const bunResources = createPackageResources(bunConfig, resolveProjectToolchain(bunConfig));
+
+    expect(bunResources.dependencies).toEqual([
+      { name: "@opinionated-ts/result", version: "^1.0.0" },
+      { name: "@opinionated-ts/error-factory", version: "^1.0.1" },
+    ]);
+    expect(fileContent(bunResources, "src/lib/result.ts")).toContain(
+      'from "@opinionated-ts/result"',
+    );
+    expect(fileContent(bunResources, "src/lib/errors.ts")).toContain(
+      'from "@opinionated-ts/error-factory"',
+    );
+    expect(
+      bunResources.files?.some(({ content }) => content.includes("@opinionated-ts/init")),
+    ).toBe(false);
+
+    const emptyConfig = createConfig();
+    const emptyResources = createPackageResources(
+      emptyConfig,
+      resolveProjectToolchain(emptyConfig),
+    );
+
+    expect(emptyResources.dependencies).toBeUndefined();
+    expect(emptyResources.files?.map(({ path }) => path)).not.toContain("src/lib/result.ts");
+    expect(emptyResources.files?.map(({ path }) => path)).not.toContain("src/lib/errors.ts");
+  });
+
   it("keeps shared validation resources out of the package-specific contribution", () => {
     const config = createConfig();
     const resources = createPackageResources(config, resolveProjectToolchain(config));
@@ -169,6 +216,29 @@ describe("composed package projects", () => {
     expect(Object.keys(plan.package.devDependencies)).toEqual(
       Object.keys(plan.package.devDependencies).toSorted(),
     );
+  });
+
+  it("composes only selected ecosystem packages into the package manifest", () => {
+    const config = createConfig({
+      ecosystemPackages: ["@opinionated-ts/result"],
+    });
+    const toolchain = resolveProjectToolchain(config);
+    const plan = composeProject(config, {
+      shared: {
+        ...createValidationResources(config),
+        ...createLefthookResources(config, toolchain),
+        ...createValidationScripts(config, toolchain),
+      },
+      runtime: createToolchainResources(config, toolchain),
+      projectType: createPackageResources(config, toolchain),
+    });
+
+    expect(plan.package.dependencies).toEqual({
+      "@opinionated-ts/result": "^1.0.0",
+    });
+    expect(plan.files.map(({ path }) => path)).toContain("src/lib/result.ts");
+    expect(plan.files.map(({ path }) => path)).not.toContain("src/lib/errors.ts");
+    expect(plan.package.devDependencies).not.toHaveProperty("@opinionated-ts/config");
   });
 
   it("rejects conflicting package manifest contributions", () => {

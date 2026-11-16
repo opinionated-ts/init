@@ -1,8 +1,9 @@
 import { z } from "zod";
 
+import { ecosystemPackageNames, isEcosystemPackageCompatible } from "@/ecosystem/catalog";
+
 const exactVersionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const packageNamePattern = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
-const ecosystemPackagePattern = /^@opinionated-ts\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const runtimeNames = ["bun", "node"] as const;
 const packageManagerNames = ["bun", "pnpm"] as const;
@@ -108,7 +109,7 @@ const validationSchema = z
   .optional();
 
 const ecosystemPackagesSchema = z
-  .array(z.string().regex(ecosystemPackagePattern))
+  .array(z.enum(ecosystemPackageNames))
   .refine((packages) => new Set(packages).size === packages.length)
   .optional();
 
@@ -136,6 +137,18 @@ export const projectConfigSchema = z
         path: ["packageManager", "name"],
         message: "The selected package manager is not supported by this runtime.",
       });
+    }
+
+    const runtimeVersion = config.runtime?.version ?? runtimeVersions[runtimeName];
+
+    for (const [index, packageName] of (config.ecosystemPackages ?? []).entries()) {
+      if (!isEcosystemPackageCompatible(packageName, runtimeName, runtimeVersion)) {
+        context.addIssue({
+          code: "custom",
+          path: ["ecosystemPackages", index],
+          message: "The selected ecosystem package is not compatible with this runtime version.",
+        });
+      }
     }
   })
   .transform((config) => {

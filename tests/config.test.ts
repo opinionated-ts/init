@@ -199,6 +199,40 @@ describe("projectConfigSchema", () => {
     });
   });
 
+  it("validates ecosystem packages against the selected runtime", () => {
+    const bunConfig = normalizeProjectConfig({
+      project,
+      ecosystemPackages: ["@opinionated-ts/result", "@opinionated-ts/error-factory"],
+    });
+    const nodeConfig = normalizeProjectConfig({
+      project,
+      runtime: { name: "node" },
+      ecosystemPackages: ["@opinionated-ts/result"],
+    });
+
+    expect(bunConfig.ecosystemPackages).toEqual([
+      "@opinionated-ts/result",
+      "@opinionated-ts/error-factory",
+    ]);
+    expect(nodeConfig.ecosystemPackages).toEqual(["@opinionated-ts/result"]);
+
+    expect(
+      projectConfigSchema.safeParse({
+        project,
+        runtime: { name: "node" },
+        ecosystemPackages: ["@opinionated-ts/error-factory"],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      projectConfigSchema.safeParse({
+        project,
+        runtime: { name: "bun", version: "1.3.0" },
+        ecosystemPackages: ["@opinionated-ts/error-factory"],
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects unsupported project types and package managers", () => {
     expect(
       projectConfigSchema.safeParse({
@@ -249,12 +283,19 @@ describe("projectConfigSchema", () => {
       }).success,
     ).toBe(false);
 
-    expect(
-      projectConfigSchema.safeParse({
-        project,
-        ecosystemPackages: ["some-other-package"],
-      }).success,
-    ).toBe(false);
+    for (const packageName of [
+      "some-other-package",
+      "@opinionated-ts/config",
+      "@opinionated-ts/primitives",
+      "@opinionated-ts/utils",
+    ]) {
+      expect(
+        projectConfigSchema.safeParse({
+          project,
+          ecosystemPackages: [packageName],
+        }).success,
+      ).toBe(false);
+    }
 
     expect(
       projectConfigSchema.safeParse({
