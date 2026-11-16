@@ -9,6 +9,7 @@ export interface PackageManagerCommands {
   addDev: string;
   remove: string;
   run: string;
+  exec: string;
   audit: string;
   auditFix: string;
 }

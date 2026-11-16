@@ -75,19 +75,6 @@ export function createValidationResources(config: ProjectConfig): ProjectResourc
     );
   }
 
-  if (config.features.lefthook) {
-    files.push({
-      path: "lefthook.yml",
-      content: `pre-commit:
-  jobs: []
-`,
-    });
-    devDependencies.push({
-      name: "lefthook",
-      version: "^2.1.17",
-    });
-  }
-
   if (config.features.release.github || config.features.release.npm) {
     files.push({
       path: "release.config.js",
