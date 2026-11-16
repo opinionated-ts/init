@@ -143,21 +143,18 @@ describe("createValidationResources", () => {
     expect(resources.files?.map(({ path }) => path)).toEqual([
       "cspell.json",
       "commitlint.config.js",
-      "lefthook.yml",
       "release.config.js",
     ]);
     expect(fileContent(resources, "cspell.json")).toContain('"language": "en"');
     expect(fileContent(resources, "commitlint.config.js")).toContain(
       "@commitlint/config-conventional",
     );
-    expect(fileContent(resources, "lefthook.yml")).toContain("pre-commit:");
     expect(fileContent(resources, "release.config.js")).toContain("@semantic-release/github");
     expect(fileContent(resources, "release.config.js")).not.toContain("@semantic-release/npm");
     expect(dependencyNames(resources)).toEqual([
       "cspell",
       "@commitlint/cli",
       "@commitlint/config-conventional",
-      "lefthook",
       "semantic-release",
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",
@@ -227,7 +224,6 @@ describe("composed configuration resources", () => {
     expect(plan.files.map(({ path }) => path)).toEqual([
       "cspell.json",
       "commitlint.config.js",
-      "lefthook.yml",
       "release.config.js",
       "oxfmt.config.ts",
       "oxlint.config.ts",
@@ -236,7 +232,6 @@ describe("composed configuration resources", () => {
     expect(plan.package.devDependencies).toMatchObject({
       cspell: "^10.3.6",
       "@commitlint/cli": "^21.2.3",
-      lefthook: "^2.1.17",
       "semantic-release": "^25.0.9",
       oxfmt: "^0.72.0",
       oxlint: "^1.87.0",
