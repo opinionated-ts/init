@@ -7,6 +7,7 @@ import type {
 
 import type { ProjectToolchain } from "../toolchain/types";
 
+import { createEcosystemPackageResources } from "./ecosystem";
 import { createPackageFiles } from "./resources";
 
 const tsdownVersion = "^0.23.1";
@@ -30,6 +31,7 @@ export function createPackageResources(
     typeDependency,
   ];
 
+  const ecosystemResources = createEcosystemPackageResources(config);
   const run = toolchain.packageManager.commands.run;
   const scripts: ProjectScriptResource[] = [
     { name: "build", command: "tsdown" },
@@ -60,7 +62,8 @@ export function createPackageResources(
       },
       packageManager: `${config.packageManager.name}@${config.packageManager.version}`,
     },
-    files: createPackageFiles(config),
+    files: [...createPackageFiles(config), ...(ecosystemResources.files ?? [])],
+    dependencies: ecosystemResources.dependencies,
     devDependencies,
     scripts,
   };

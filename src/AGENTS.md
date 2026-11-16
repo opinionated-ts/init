@@ -8,6 +8,7 @@ trigger: "Relevant when changing source modules, public API boundaries, or depen
 
 - `cli/` adapts terminal input and output to the application API.
 - `config/` loads, validates, and normalizes user configuration.
+- `ecosystem/` owns the supported public package catalog shared by config, CLI, and project generation.
 - `i18n/` owns locale catalogs shared by all application entry points.
 - `project/` composes shared project defaults with project-type-specific output.
 - `generation/` validates destinations, writes file plans, and initializes local Git.
