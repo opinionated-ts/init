@@ -19,7 +19,9 @@ export function createToolchainResources(
       path: "oxfmt.config.ts",
       content: `import { defineConfig } from "oxfmt";
 
-export default defineConfig({});
+export default defineConfig({
+  ignorePatterns: ["dist/**", "coverage/**"],
+});
 `,
     });
     devDependencies.push({
@@ -36,6 +38,7 @@ export default defineConfig({});
       content: `import { defineConfig } from "oxlint";
 
 export default defineConfig({
+  ignorePatterns: ["dist/**", "coverage/**"],
   options: {
     typeAware: ${options?.typeAware ?? false},
     typeCheck: ${options?.typeCheck ?? false},

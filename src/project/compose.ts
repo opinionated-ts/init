@@ -8,6 +8,7 @@ import {
   type ProjectDependencyResource,
   type ProjectFileFragment,
   type ProjectFileResource,
+  type ProjectPackageManifest,
   type ProjectPermissionResource,
   type ProjectPlan,
   type ProjectResourceBundles,
@@ -52,6 +53,12 @@ function isSelected(
     resource.features === undefined ||
     resource.features.length === 0 ||
     resource.features.some((feature) => isFeatureEnabled[feature](config))
+  );
+}
+
+function sortEntries(resources: Map<string, string>) {
+  return Array.from(resources.entries()).toSorted(([left], [right]) =>
+    left < right ? -1 : left > right ? 1 : 0,
   );
 }
 
@@ -220,6 +227,32 @@ function addPermissions(
   }
 }
 
+interface PackageManifestState {
+  current?: ProjectPackageManifest;
+}
+
+function addManifest(
+  target: PackageManifestState,
+  resource: ProjectPackageManifest | undefined,
+): void {
+  if (resource === undefined) {
+    return;
+  }
+
+  if (target.current !== undefined) {
+    if (JSON.stringify(target.current) !== JSON.stringify(resource)) {
+      throw new ProjectCompositionError(
+        ProjectCompositionErrorCode.ResourceConflict,
+        "package.json",
+      );
+    }
+
+    return;
+  }
+
+  target.current = resource;
+}
+
 function composeResources(
   resources: ProjectResourceSet,
   config: ProjectConfig,
@@ -228,7 +261,10 @@ function composeResources(
   devDependencies: Map<string, string>,
   scripts: Map<string, string>,
   permissions: Map<string, Map<string, PermissionAccess>>,
+  manifest: PackageManifestState,
 ): void {
+  addManifest(manifest, resources.manifest);
+
   for (const resource of resources.files ?? []) {
     addFile(files, resource, config);
   }
@@ -266,17 +302,39 @@ export function composeProject(
   const devDependencies = new Map<string, string>();
   const scripts = new Map<string, string>();
   const permissions = new Map<string, Map<string, PermissionAccess>>();
+  const manifest: PackageManifestState = {};
 
   for (const resources of [bundles.shared, bundles.runtime, bundles.projectType]) {
-    composeResources(resources, config, files, dependencies, devDependencies, scripts, permissions);
+    composeResources(
+      resources,
+      config,
+      files,
+      dependencies,
+      devDependencies,
+      scripts,
+      permissions,
+      manifest,
+    );
   }
 
   return {
     files: Array.from(files, ([path, content]) => ({ path, content })),
     package: {
-      dependencies: Object.fromEntries(dependencies),
-      devDependencies: Object.fromEntries(devDependencies),
+      name: manifest.current?.name,
+      version: manifest.current?.version,
+      description: manifest.current?.description,
+      ...(manifest.current?.license === undefined ? {} : { license: manifest.current.license }),
+      files: manifest.current?.files,
+      type: manifest.current?.type,
+      main: manifest.current?.main,
+      module: manifest.current?.module,
+      types: manifest.current?.types,
+      exports: manifest.current?.exports,
       scripts: Object.fromEntries(scripts),
+      dependencies: Object.fromEntries(sortEntries(dependencies)),
+      devDependencies: Object.fromEntries(sortEntries(devDependencies)),
+      engines: manifest.current?.engines,
+      packageManager: manifest.current?.packageManager,
     },
     permissions: Object.fromEntries(
       Array.from(permissions, ([scope, entries]) => [scope, Object.fromEntries(entries)]),
