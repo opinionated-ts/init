@@ -69,6 +69,12 @@ describe("createToolchainResources", () => {
     ]);
     expect(fileContent(resources, "oxlint.config.ts")).toContain("typeAware: true");
     expect(fileContent(resources, "oxlint.config.ts")).toContain("typeCheck: true");
+    expect(fileContent(resources, "oxlint.config.ts")).toContain(
+      'ignorePatterns: ["dist/**", "coverage/**"]',
+    );
+    expect(fileContent(resources, "oxfmt.config.ts")).toContain(
+      'ignorePatterns: ["dist/**", "coverage/**"]',
+    );
     expect(fileContent(resources, "vitest.config.ts")).toContain('provider: "v8"');
     expect(dependencyNames(resources)).toEqual([
       "oxfmt",

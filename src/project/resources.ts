@@ -46,7 +46,30 @@ export interface ProjectPermissionResource extends ConditionalResource {
   override?: boolean;
 }
 
+export interface ProjectPackageManifest {
+  name: string;
+  version: string;
+  description: string;
+  type: "module";
+  main: string;
+  module: string;
+  types: string;
+  exports: Record<
+    string,
+    | string
+    | {
+        types: string;
+        import: string;
+      }
+  >;
+  files: readonly string[];
+  license?: "MIT" | "Apache-2.0";
+  engines: Record<string, string>;
+  packageManager: string;
+}
+
 export interface ProjectResourceSet {
+  manifest?: ProjectPackageManifest;
   files?: readonly ProjectFileResource[];
   fragments?: readonly ProjectFileFragment[];
   hooks?: readonly ProjectFileResource[];
@@ -70,7 +93,7 @@ export interface GeneratedProjectFile {
 
 export interface ProjectPlan {
   files: GeneratedProjectFile[];
-  package: {
+  package: Partial<ProjectPackageManifest> & {
     dependencies: Record<string, string>;
     devDependencies: Record<string, string>;
     scripts: Record<string, string>;
