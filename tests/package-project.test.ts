@@ -11,6 +11,7 @@ import { createToolchainResources } from "@/project/toolchain/resources";
 import { createLefthookResources } from "@/project/validation/hooks";
 import { createValidationResources } from "@/project/validation/resources";
 import { createValidationScripts } from "@/project/validation/scripts";
+import { createValidationWorkflowResources } from "@/project/validation/workflows";
 
 const project = {
   name: "@example/hello",
@@ -186,6 +187,7 @@ describe("composed package projects", () => {
         ...createValidationResources(config),
         ...createLefthookResources(config, toolchain),
         ...createValidationScripts(config, toolchain),
+        ...createValidationWorkflowResources(config, toolchain),
       },
       runtime: createToolchainResources(config, toolchain),
       projectType: createPackageResources(config, toolchain),
@@ -209,6 +211,7 @@ describe("composed package projects", () => {
       },
     });
     expect(plan.files.map(({ path }) => path)).toContain("README.md");
+    expect(plan.files.map(({ path }) => path)).toContain(".github/workflows/validate.yml");
     expect(plan.files.map(({ path }) => path)).toContain("lefthook.yml");
     expect(plan.files.map(({ path }) => path)).toContain("oxlint.config.ts");
     expect(plan.files.map(({ path }) => path)).toContain(".gitignore");
@@ -228,6 +231,7 @@ describe("composed package projects", () => {
         ...createValidationResources(config),
         ...createLefthookResources(config, toolchain),
         ...createValidationScripts(config, toolchain),
+        ...createValidationWorkflowResources(config, toolchain),
       },
       runtime: createToolchainResources(config, toolchain),
       projectType: createPackageResources(config, toolchain),
@@ -275,6 +279,7 @@ describe("composed package projects", () => {
         ...createValidationResources(config),
         ...createLefthookResources(config, toolchain),
         ...createValidationScripts(config, toolchain),
+        ...createValidationWorkflowResources(config, toolchain),
       },
       runtime: createToolchainResources(config, toolchain),
       projectType: createPackageResources(config, toolchain),

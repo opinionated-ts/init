@@ -10,6 +10,7 @@ import { createToolchainResources } from "@/project/toolchain/resources";
 import { createLefthookResources } from "@/project/validation/hooks";
 import { createValidationResources } from "@/project/validation/resources";
 import { createValidationScripts } from "@/project/validation/scripts";
+import { createValidationWorkflowResources } from "@/project/validation/workflows";
 
 const project = {
   name: "example-package",
@@ -152,6 +153,116 @@ describe("createLefthookResources", () => {
   });
 });
 
+function validationWorkflow(options: Omit<ProjectConfigInput, "project"> = {}): string {
+  const config = createConfig(options);
+  const resources = createValidationWorkflowResources(config, resolveProjectToolchain(config));
+
+  return (
+    resources.workflows?.find(({ path }) => path === ".github/workflows/validate.yml")?.content ??
+    ""
+  );
+}
+
+describe("createValidationWorkflowResources", () => {
+  it("validates pull requests targeting supported integration branches with read-only permissions", () => {
+    const content = validationWorkflow();
+
+    expect(content).toContain("pull_request:");
+    expect(content).toContain("      - main");
+    expect(content).toContain("      - canary");
+    expect(content).toContain("      - insiders");
+    expect(content).toContain("      - 'group/**'");
+    expect(content).not.toContain("\n  push:");
+    expect(content).toContain("permissions:\n  contents: read");
+    expect(content).not.toContain("contents: write");
+    expect(content).not.toContain("id-token: write");
+    expect(content).toContain("fetch-depth: 0");
+    expect(content).toContain("uses: actions/checkout@v7");
+    expect(content).toContain("timeout-minutes: 20");
+    expect(content).toContain("cancel-in-progress: true");
+  });
+
+  it("resolves Bun versions and tools from generated package metadata", () => {
+    const content = validationWorkflow();
+
+    expect(content).toContain("uses: oven-sh/setup-bun@v2");
+    expect(content).toContain("uses: actions/cache@v6");
+    expect(content).toContain("path: ~/.bun/install/cache");
+    expect(content).toContain("hashFiles('bun.lock', 'bun.lockb', 'package.json')");
+    expect(content).toContain("run: bun install");
+    expect(content).toContain("start_check type bun check --no-script");
+    expect(content).toContain("start_check tests bun run tests");
+    expect(content).toContain("start_check audit bun audit");
+  });
+
+  it("reads Node.js and pnpm versions from generated package metadata", () => {
+    const content = validationWorkflow({ runtime: { name: "node" } });
+
+    expect(content).toContain("uses: actions/setup-node@v7");
+    expect(content).toContain("node-version-file: package.json");
+    expect(content).toContain("package-manager-cache: false");
+    expect(content).toContain("uses: pnpm/action-setup@v6.1.0");
+    expect(content).toContain("cache_dependency_path: pnpm-lock.yaml");
+    expect(content).toContain("run: pnpm install");
+    expect(content).toContain("start_check lint oxlint");
+    expect(content).not.toContain("start_check type ");
+    expect(content).not.toContain("uses: oven-sh/setup-bun@v2");
+  });
+
+  it("sets up both runtimes when Node.js uses Bun as its package manager", () => {
+    const content = validationWorkflow({
+      runtime: { name: "node" },
+      packageManager: { name: "bun" },
+    });
+
+    expect(content).toContain("node-version-file: package.json");
+    expect(content).toContain("uses: oven-sh/setup-bun@v2");
+    expect(content).toContain("path: ~/.bun/install/cache");
+    expect(content).not.toContain("pnpm/action-setup");
+  });
+
+  it("sets up Bun and pnpm independently", () => {
+    const content = validationWorkflow({
+      runtime: { name: "bun" },
+      packageManager: { name: "pnpm" },
+    });
+
+    expect(content).toContain("uses: oven-sh/setup-bun@v2");
+    expect(content).toContain("uses: pnpm/action-setup@v6.1.0");
+    expect(content).toContain("run: pnpm install");
+    expect(content).not.toContain("uses: actions/setup-node@v7");
+    expect(content).not.toContain("uses: actions/cache@v6");
+  });
+
+  it("runs the configured checks and omits disabled optional validations", () => {
+    const content = validationWorkflow({
+      features: {
+        typeCheck: false,
+        cspell: false,
+        commitlint: false,
+      },
+      validation: { prePush: "coverage" },
+    });
+
+    expect(content).toContain("start_check format");
+    expect(content).toContain("start_check lint");
+    expect(content).toContain("start_check coverage bun run coverage");
+    expect(content).toContain("start_check audit bun audit");
+    expect(content).not.toContain("start_check spelling");
+    expect(content).not.toContain("start_check commitlint");
+    expect(content).not.toContain("start_check type ");
+  });
+
+  it("runs independent checks concurrently and reports every result", () => {
+    const content = validationWorkflow();
+
+    expect(content).toContain('check_process_ids+=("$!")');
+    expect(content).toContain('wait "${check_process_ids[$index]}"');
+    expect(content).toContain('echo "::group::${check_names[$index]} (${result})"');
+    expect(content).toContain('exit "$status"');
+  });
+});
+
 describe("composed validation resources", () => {
   it("combines scripts, shared configs, tool configs, and local hooks", () => {
     const config = createConfig();
@@ -161,6 +272,7 @@ describe("composed validation resources", () => {
         ...createValidationResources(config),
         ...createLefthookResources(config, toolchain),
         ...createValidationScripts(config, toolchain),
+        ...createValidationWorkflowResources(config, toolchain),
       },
       runtime: createToolchainResources(config, toolchain),
       projectType: {},
@@ -178,5 +290,6 @@ describe("composed validation resources", () => {
     });
     expect(plan.package.devDependencies["lefthook"]).toBe("^2.1.17");
     expect(plan.files.map(({ path }) => path)).toContain("lefthook.yml");
+    expect(plan.files.map(({ path }) => path)).toContain(".github/workflows/validate.yml");
   });
 });
