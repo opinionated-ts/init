@@ -5,10 +5,12 @@ interface RuntimeRequirement {
   maximumExclusiveVersion?: string;
 }
 
+export type EcosystemPackageDescriptionKey = "result" | "errorFactory";
+
 interface EcosystemPackageDefinition {
   version: string;
   recommended: boolean;
-  descriptionKey: string;
+  descriptionKey: EcosystemPackageDescriptionKey;
   runtimes: Partial<Record<EcosystemRuntime, RuntimeRequirement>>;
 }
 
