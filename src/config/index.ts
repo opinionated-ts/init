@@ -1,5 +1,5 @@
 export { projectConfigSchema } from "./schema";
-export type { ProjectConfig, ProjectConfigInput } from "./schema";
+export type { ProjectConfig, ProjectConfigInput, ProjectType } from "./schema";
 
 import { projectConfigSchema } from "./schema";
 

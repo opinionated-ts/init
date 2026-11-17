@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { greet } from "@/index";
+import { createProject, ProjectCreationError, ProjectCreationErrorCode } from "@/index";
 
-describe("greet", () => {
-  it("returns a greeting for the provided name", () => {
-    expect(greet("TypeScript")).toBe("Hello, TypeScript!");
+describe("public API", () => {
+  it("exposes project creation and its predictable error contract", () => {
+    expect(createProject).toBeTypeOf("function");
+    expect(ProjectCreationError).toBeTypeOf("function");
+    expect(ProjectCreationErrorCode).toMatchObject({
+      InvalidConfiguration: "invalid-configuration",
+      ProjectTypeUnavailable: "project-type-unavailable",
+      GenerationFailed: "generation-failed",
+    });
   });
 });
