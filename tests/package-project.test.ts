@@ -158,6 +158,23 @@ describe("createPackageResources", () => {
     expect(emptyResources.files?.map(({ path }) => path)).not.toContain("src/lib/errors.ts");
   });
 
+  it("documents npm Trusted Publishing only when npm publishing is enabled", () => {
+    const npmConfig = createConfig({ features: { release: { github: false, npm: true } } });
+    const npmResources = createPackageResources(npmConfig, resolveProjectToolchain(npmConfig));
+    const npmReadme = fileContent(npmResources, "README.md") ?? "";
+    const defaultConfig = createConfig();
+    const defaultResources = createPackageResources(
+      defaultConfig,
+      resolveProjectToolchain(defaultConfig),
+    );
+    const defaultReadme = fileContent(defaultResources, "README.md") ?? "";
+
+    expect(npmReadme).toContain("repository.url");
+    expect(npmReadme).toContain("Configure an npm Trusted Publisher");
+    expect(npmReadme).toContain(".github/workflows/release.yml");
+    expect(defaultReadme).not.toContain("Publishing to npm");
+  });
+
   it("keeps shared validation resources out of the package-specific contribution", () => {
     const config = createConfig();
     const resources = createPackageResources(config, resolveProjectToolchain(config));
@@ -212,6 +229,7 @@ describe("composed package projects", () => {
     });
     expect(plan.files.map(({ path }) => path)).toContain("README.md");
     expect(plan.files.map(({ path }) => path)).toContain(".github/workflows/validate.yml");
+    expect(plan.files.map(({ path }) => path)).toContain(".github/workflows/release.yml");
     expect(plan.files.map(({ path }) => path)).toContain("lefthook.yml");
     expect(plan.files.map(({ path }) => path)).toContain("oxlint.config.ts");
     expect(plan.files.map(({ path }) => path)).toContain(".gitignore");
@@ -286,6 +304,10 @@ describe("composed package projects", () => {
     });
 
     expect(plan.files.map(({ path }) => path)).not.toContain("release.config.js");
+    expect(plan.files.map(({ path }) => path)).not.toContain(".github/workflows/release.yml");
+    expect(
+      plan.files.find(({ path }) => path === ".github/workflows/validate.yml")?.content,
+    ).not.toContain("upload-artifact@v7");
     expect(plan.package.devDependencies).not.toHaveProperty("semantic-release");
     expect(plan.package.scripts).not.toHaveProperty("release");
   });

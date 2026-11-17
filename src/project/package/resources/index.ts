@@ -212,24 +212,40 @@ function createReadme(config: ProjectConfig): string {
       ? `bun add ${config.project.name}`
       : `pnpm add ${config.project.name}`;
 
-  return `# ${config.project.name}
+  const readme = [
+    `# ${config.project.name}`,
+    "",
+    config.project.description,
+    "",
+    "## Installation",
+    "",
+    "```sh",
+    installCommand,
+    "```",
+    "",
+    "## Usage",
+    "",
+    "```ts",
+    `import { greet } from "${config.project.name}";`,
+    "",
+    'console.log(greet("TypeScript"));',
+    "```",
+    "",
+  ].join("\n");
 
-${config.project.description}
+  if (!config.features.release.npm) {
+    return readme;
+  }
 
-## Installation
-
-\`\`\`sh
-${installCommand}
-\`\`\`
-
-## Usage
-
-\`\`\`ts
-import { greet } from "${config.project.name}";
-
-console.log(greet("TypeScript"));
-\`\`\`
-`;
+  return [
+    readme,
+    "## Publishing to npm",
+    "",
+    "Set `repository.url` in package.json to this repository's exact GitHub URL. Configure an npm Trusted Publisher for this repository and `.github/workflows/release.yml` in your package's npm settings before the first release.",
+    "Select GitHub Actions and match the repository owner, repository name, and workflow filename.",
+    "See the [npm Trusted Publishing guide](https://docs.npmjs.com/trusted-publishers).",
+    "",
+  ].join("\n");
 }
 
 function createStarterTest(config: ProjectConfig): string {

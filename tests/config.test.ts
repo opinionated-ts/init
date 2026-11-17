@@ -69,6 +69,7 @@ describe("projectConfigSchema", () => {
       linter: "oxlint",
       testRunner: "vitest",
     });
+    expect(config.features.release).toEqual({ github: true, npm: false });
   });
 
   it.each([

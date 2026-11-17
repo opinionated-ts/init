@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
 import type { ProjectConfigInput } from "@/config";
@@ -153,6 +154,13 @@ describe("createLefthookResources", () => {
   });
 });
 
+function releaseWorkflow(options: Omit<ProjectConfigInput, "project"> = {}): string | undefined {
+  const config = createConfig(options);
+  const resources = createValidationWorkflowResources(config, resolveProjectToolchain(config));
+
+  return resources.workflows?.find(({ path }) => path === ".github/workflows/release.yml")?.content;
+}
+
 function validationWorkflow(options: Omit<ProjectConfigInput, "project"> = {}): string {
   const config = createConfig(options);
   const resources = createValidationWorkflowResources(config, resolveProjectToolchain(config));
@@ -260,6 +268,116 @@ describe("createValidationWorkflowResources", () => {
     expect(content).toContain('wait "${check_process_ids[$index]}"');
     expect(content).toContain('echo "::group::${check_names[$index]} (${result})"');
     expect(content).toContain('exit "$status"');
+  });
+});
+
+function workflowScript(content: string, stepName: string): string {
+  const stepStart = content.indexOf(`      - name: ${stepName}`);
+  const runStart = content.indexOf("        run: |\n", stepStart);
+  const scriptStart = runStart + "        run: |\n".length;
+  const nextStep = content.indexOf("\n      - name:", scriptStart);
+  const script = content.slice(scriptStart, nextStep).split("\n");
+
+  return script.map((line) => line.slice(10)).join("\n");
+}
+
+describe("generated release workflow", () => {
+  it("releases merged PRs only after validating the exact resulting tree", () => {
+    const content = releaseWorkflow() ?? "";
+
+    expect(content).toContain("pull_request:");
+    expect(content).toContain("      - closed");
+    expect(content).toContain("      - main");
+    expect(content).toContain("      - insiders");
+    expect(content).toContain("      - canary");
+    expect(content).not.toContain("group/**");
+    expect(content).not.toContain("\n  push:");
+    expect(content).toContain("if: github.event.pull_request.merged == true");
+    expect(content).toContain("ref: ${{ github.event.pull_request.merge_commit_sha }}");
+    expect(content).toContain('gh run watch "$run_id" --exit-status');
+    expect(content).toContain("actions/download-artifact@v8");
+    expect(content).toContain("validated-project-tree-${{ github.event.pull_request.number }}");
+    expect(content).toContain("git rev-parse 'HEAD^{tree}'");
+    expect(content).toContain('if [[ "$validated_tree" != "$merged_tree" ]]');
+    expect(content).toContain("run: ./node_modules/.bin/semantic-release");
+  });
+
+  it.skipIf(process.platform === "win32")("generates valid Bash for release checks", () => {
+    const content = releaseWorkflow() ?? "";
+
+    for (const stepName of [
+      "Find successful pull request validation",
+      "Verify merged project tree",
+    ]) {
+      const script = workflowScript(content, stepName);
+      const result = spawnSync("bash", ["-n"], { encoding: "utf8", input: script });
+
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(0);
+    }
+  });
+
+  it("grants GitHub release permissions without enabling npm publishing by default", () => {
+    const content = releaseWorkflow() ?? "";
+
+    expect(content).toContain("      actions: read");
+    expect(content).toContain("      issues: write");
+    expect(content).toContain("      pull-requests: write");
+    expect(content).toContain("      contents: write");
+    expect(content).not.toContain("id-token: write");
+    expect(content).not.toContain("NPM_TOKEN");
+    expect(content).not.toContain("registry-url:");
+    expect(content).toContain("GITHUB_TOKEN: ${{ github.token }}");
+  });
+
+  it("enables OIDC and documents npm Trusted Publishing only when npm is selected", () => {
+    const content = releaseWorkflow({ features: { release: { github: false, npm: true } } }) ?? "";
+
+    expect(content).toContain("      id-token: write");
+    expect(content).not.toContain("      issues:");
+    expect(content).not.toContain("      pull-requests:");
+    expect(content).toContain("      contents: write");
+    expect(content).toContain("Configure npm Trusted Publishing");
+    expect(content).toContain("node-version: 24");
+    expect(content).toContain("registry-url: https://registry.npmjs.org");
+    expect(content).not.toContain("NPM_TOKEN");
+  });
+
+  it("combines GitHub interaction permissions with npm Trusted Publishing", () => {
+    const content = releaseWorkflow({ features: { release: { github: true, npm: true } } }) ?? "";
+
+    expect(content).toContain("      issues: write");
+    expect(content).toContain("      pull-requests: write");
+    expect(content).toContain("      id-token: write");
+    expect(content).toContain("registry-url: https://registry.npmjs.org");
+  });
+
+  it("supports project runtimes and package managers independently", () => {
+    const content =
+      releaseWorkflow({
+        runtime: { name: "node" },
+        packageManager: { name: "pnpm" },
+      }) ?? "";
+
+    expect(content).toContain("node-version-file: package.json");
+    expect(content).toContain("uses: pnpm/action-setup@v6.1.0");
+    expect(content).toContain("run: pnpm install");
+    expect(content).toContain("node-version: 24");
+    expect(content).not.toContain("actions/cache@");
+  });
+
+  it("omits release and attestation workflows when both release targets are disabled", () => {
+    const config = createConfig({ features: { release: { github: false, npm: false } } });
+    const resources = createValidationWorkflowResources(config, resolveProjectToolchain(config));
+    const validation =
+      resources.workflows?.find(({ path }) => path === ".github/workflows/validate.yml")?.content ??
+      "";
+
+    expect(resources.workflows?.map(({ path }) => path)).toEqual([
+      ".github/workflows/validate.yml",
+    ]);
+    expect(validation).not.toContain("upload-artifact@v7");
+    expect(validation).not.toContain("validated-project-tree");
   });
 });
 

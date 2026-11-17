@@ -17,12 +17,12 @@ function createReleaseConfig(config: ProjectConfig): string {
     '"@semantic-release/release-notes-generator"',
   ];
 
+  plugins.push(
+    config.features.release.npm ? '"@semantic-release/npm"' : '// "@semantic-release/npm"',
+  );
+
   if (config.features.release.github) {
     plugins.push('"@semantic-release/github"');
-  }
-
-  if (config.features.release.npm) {
-    plugins.push('"@semantic-release/npm"');
   }
 
   return `export default {
