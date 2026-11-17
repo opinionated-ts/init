@@ -12,6 +12,12 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Apply recommended defaults to omitted properties and preserve explicit user choices.
 - Reject unsupported values and incompatible combinations with actionable errors.
 
+# Project types
+
+- Recognize `package`, `web`, and `desktop` as project types.
+- `package` creates reusable packages and libraries; `web` is a Preact scaffold; `desktop` combines Preact and Electron.
+- Implement `package` only in version 1; return an actionable not-yet-available error for `web` and `desktop` before generation.
+
 # Version 1 options
 
 - Support package projects with Bun or Node.js; Bun is the recommended wizard default.
@@ -30,6 +36,7 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 
 # Boundaries
 
-- Keep the schema and normalized configuration independent of Clack and filesystem writes.
+- Keep the schema and normalized configuration independent of Citty, Clack, and filesystem writes.
+- Keep `--config <path>` as explicit JSON loading with the existing Zod validation; defer c12 unless v1 needs config discovery, multiple formats, or layered sources.
 - Do not encode terminal presentation or generated file contents in the schema.
 - Pass normalized options to `project/`; do not resolve runtime commands or generate files here.
