@@ -10,10 +10,16 @@ trigger: "Relevant to product scope, supported project types, generated-project 
 - Keep it focused on creating repositories; the future general Opinionated TS CLI may reuse its API alongside other capabilities.
 - Keep generated projects self-contained and independent of this package after creation.
 
+# Project types
+
+- `package`: reusable packages and libraries.
+- `web`: a Preact web scaffold.
+- `desktop`: a Preact application with Electron.
+
 # Version 1
 
-- Generate `package` projects only.
-- Add `web` only when its generation resources and behavior are implemented.
+- Implement generation for `package` only.
+- Keep `web` and `desktop` visible in the project-type prompt; selecting either reports that it is not yet available and stops.
 - Compose output from selected files and fragments; never copy complete template repositories.
 
 # Boundaries
