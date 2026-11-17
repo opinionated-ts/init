@@ -3,6 +3,8 @@ import type { ProjectResourceSet } from "@/project/resources";
 
 import type { ProjectToolchain } from "../toolchain/types";
 
+import { createReleaseWorkflowResource } from "./releases";
+
 function createValidationScript(config: ProjectConfig, toolchain: ProjectToolchain): string {
   const { exec, run } = toolchain.packageManager.commands;
   const checks = [
@@ -151,10 +153,28 @@ export function createValidationWorkflowResources(
     ...createValidationScript(config, toolchain)
       .split("\n")
       .map((line) => "          " + line),
+    ...(config.features.release.github || config.features.release.npm
+      ? [
+          "      - name: Record validated project tree",
+          '        run: git rev-parse "HEAD^{tree}" > "$RUNNER_TEMP/validated-project-tree.sha"',
+          "      - name: Upload validated project tree",
+          "        uses: actions/upload-artifact@v7",
+          "        with:",
+          "          name: validated-project-tree-${{ github.event.pull_request.number }}",
+          "          path: ${{ runner.temp }}/validated-project-tree.sha",
+          "          if-no-files-found: error",
+          "          retention-days: 90",
+        ]
+      : []),
     "",
   ].join("\n");
 
-  return {
-    workflows: [{ path: ".github/workflows/validate.yml", content: workflow }],
-  };
+  const workflows = [{ path: ".github/workflows/validate.yml", content: workflow }];
+  const releaseWorkflow = createReleaseWorkflowResource(config, toolchain);
+
+  if (releaseWorkflow) {
+    workflows.push(releaseWorkflow);
+  }
+
+  return { workflows };
 }

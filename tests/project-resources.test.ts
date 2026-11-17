@@ -156,7 +156,21 @@ describe("createValidationResources", () => {
       "@commitlint/config-conventional",
     );
     expect(fileContent(resources, "release.config.js")).toContain("@semantic-release/github");
-    expect(fileContent(resources, "release.config.js")).not.toContain("@semantic-release/npm");
+    expect(fileContent(resources, "release.config.js")).toContain('"main"');
+    expect(fileContent(resources, "release.config.js")).toContain(
+      '{ name: "insiders", prerelease: true }',
+    );
+    expect(fileContent(resources, "release.config.js")).toContain(
+      '{ name: "canary", prerelease: true }',
+    );
+    expect(fileContent(resources, "release.config.js")).not.toContain("group/");
+    expect(fileContent(resources, "release.config.js")).not.toContain("successCommentCondition");
+    expect(fileContent(resources, "release.config.js")).not.toContain("failCommentCondition");
+    expect(fileContent(resources, "release.config.js")).not.toContain("releasedLabels");
+    expect(fileContent(resources, "release.config.js")).toContain('// "@semantic-release/npm"');
+    expect(fileContent(resources, "release.config.js")).not.toContain(
+      '    "@semantic-release/npm",',
+    );
     expect(dependencyNames(resources)).toEqual([
       "cspell",
       "@commitlint/cli",
@@ -180,7 +194,8 @@ describe("createValidationResources", () => {
       }),
     );
 
-    expect(fileContent(resources, "release.config.js")).toContain("@semantic-release/npm");
+    expect(fileContent(resources, "release.config.js")).toContain('    "@semantic-release/npm",');
+    expect(fileContent(resources, "release.config.js")).not.toContain('// "@semantic-release/npm"');
     expect(fileContent(resources, "release.config.js")).not.toContain("@semantic-release/github");
     expect(dependencyNames(resources)).toContain("@semantic-release/npm");
     expect(dependencyNames(resources)).not.toContain("@semantic-release/github");
