@@ -42,12 +42,12 @@ describe("English message catalog", () => {
       "cli.prompts.tools.linter.message",
       "cli.prompts.tools.testRunner.message",
       "cli.prompts.ecosystemPackages.message",
-      "cli.prompts.features.releaseGithub.message",
-      "cli.prompts.features.releaseNpm.message",
-      "cli.prompts.prePush.message",
       "cli.help.options.config",
+      "cli.errors.projectTypeUnavailable",
       "cli.results.installDependencies",
+      "cli.results.installCommand",
       "config.errors.invalidJson",
+      "config.errors.invalidPath",
       "generation.status.completed",
       "generation.errors.destinationExists",
     ];
@@ -57,8 +57,14 @@ describe("English message catalog", () => {
     expect(values.every((value) => typeof value === "string" && value.trim().length > 0)).toBe(
       true,
     );
-    expect(messages.cli.welcome.title).toBe("Create a new project");
+    expect(messages.cli.welcome.title).toBe("Create a new Opinionated TS project");
+    expect(messages.cli.prompts.projectType.options).toMatchObject({
+      package: { label: "Package" },
+      web: { label: "Web" },
+      desktop: { label: "Desktop" },
+    });
     expect(messages.cli.prompts.license.options.none).toBe("No license");
+    expect(messages.ecosystem.result.label).toBe("Typed Result handling");
   });
 
   it("contains only non-empty message strings", () => {

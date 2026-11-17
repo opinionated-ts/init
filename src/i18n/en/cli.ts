@@ -1,13 +1,24 @@
 export const cli = {
   welcome: {
-    title: "Create a new project",
-    message: "Generate an Opinionated TS project in a local directory.",
+    title: "Create a new Opinionated TS project",
+    message: "Generate a local repository from reusable project foundations.",
   },
   prompts: {
     projectType: {
       message: "What kind of project do you want to create?",
       options: {
-        package: "Package",
+        package: {
+          label: "Package",
+          hint: "Reusable packages and libraries.",
+        },
+        web: {
+          label: "Web",
+          hint: "A Preact web scaffold.",
+        },
+        desktop: {
+          label: "Desktop",
+          hint: "A Preact application with Electron.",
+        },
       },
     },
     runtime: {
@@ -20,10 +31,12 @@ export const cli = {
     packageName: {
       message: "What is the package name?",
       placeholder: "my-package",
+      required: "A package name is required.",
     },
     packageDescription: {
       message: "How would you describe the package?",
       placeholder: "A short description of the package",
+      required: "A package description is required.",
     },
     license: {
       message: "Which license should the package use?",
@@ -58,34 +71,8 @@ export const cli = {
     },
     ecosystemPackages: {
       message: "Which Opinionated TS packages should be included?",
-      hint: "Select any packages to add to the generated project.",
-    },
-    features: {
-      typeCheck: {
-        message: "Enable type checking?",
-      },
-      cspell: {
-        message: "Enable spell checking with CSpell?",
-      },
-      commitlint: {
-        message: "Validate commit messages with Commitlint?",
-      },
-      lefthook: {
-        message: "Install Git hooks with Lefthook?",
-      },
-      releaseGithub: {
-        message: "Create GitHub Releases?",
-      },
-      releaseNpm: {
-        message: "Publish the package to npm?",
-      },
-    },
-    prePush: {
-      message: "Which validation should run before each push?",
-      options: {
-        tests: "Run tests",
-        coverage: "Run tests with coverage",
-      },
+      hint: "Recommended packages are preselected. Press Enter to accept.",
+      recommended: "recommended",
     },
   },
   help: {
@@ -93,7 +80,7 @@ export const cli = {
     options: {
       help: "Display help information.",
       version: "Display the installed version.",
-      config: "Load project options from a JSON file without opening the wizard.",
+      config: "Load and validate a JSON configuration file without opening the wizard.",
     },
     examplesTitle: "Examples",
     examples: {
@@ -104,11 +91,15 @@ export const cli = {
   errors: {
     unknownArgument: "The supplied argument is not supported.",
     missingConfigPath: "Provide a path to a JSON configuration file.",
-    configFileNotFound: "The configuration file could not be found.",
-    configFileReadFailed: "The configuration file could not be read.",
+    projectTypeUnavailable:
+      'The "{projectType}" project type is not available yet. Choose Package to continue.',
+    creationFailed: "Project creation failed.",
   },
   results: {
     installDependencies: "Install the project dependencies to get started.",
     createdAt: "Project created at",
+    installCommand: "Run this command to install dependencies:",
+    completed: "Project created successfully.",
+    notAvailable: "This project type is not yet available.",
   },
 } as const;

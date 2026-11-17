@@ -1,3 +1,4 @@
+export { loadProjectConfig, ProjectConfigFileError, ProjectConfigFileErrorCode } from "./load";
 export { projectConfigSchema } from "./schema";
 export type { ProjectConfig, ProjectConfigInput, ProjectType } from "./schema";
 

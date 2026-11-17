@@ -18,6 +18,7 @@ export default defineConfig({
     ...cspellConfig.words,
     "argjson",
     "Citty",
+    "citty",
     "endgroup",
     // Custom words here
   ],
