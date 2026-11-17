@@ -1,8 +1,7 @@
-/**
- * Returns a greeting for the provided name.
- *
- * Replace this example with the package public API.
- */
-export function greet(name: string): string {
-  return `Hello, ${name}!`;
-}
+export { createProject, ProjectCreationError, ProjectCreationErrorCode } from "./api";
+export type {
+  ProjectCreationResult,
+  ProjectCreationErrorCode as ProjectCreationErrorCodeType,
+} from "./api";
+export type { ProjectConfigInput, ProjectConfig, ProjectType } from "./config";
+export type { GeneratedProject } from "./generation";

@@ -5,6 +5,8 @@ import { ecosystemPackageNames, isEcosystemPackageCompatible } from "@/ecosystem
 const exactVersionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const packageNamePattern = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
+const projectTypes = ["package", "web", "desktop"] as const;
+
 const runtimeNames = ["bun", "node"] as const;
 const packageManagerNames = ["bun", "pnpm"] as const;
 
@@ -51,7 +53,7 @@ const supportedPackageManagers = {
 
 const projectSchema = z
   .object({
-    type: z.literal("package").default("package"),
+    type: z.enum(projectTypes).default("package"),
     name: z.string().trim().min(1).max(214).regex(packageNamePattern),
     description: z.string().trim().min(1),
     destination: z.string().trim().min(1).default("."),
@@ -187,5 +189,6 @@ export const projectConfigSchema = z
     };
   });
 
+export type ProjectType = (typeof projectTypes)[number];
 export type ProjectConfigInput = z.input<typeof projectConfigSchema>;
 export type ProjectConfig = z.output<typeof projectConfigSchema>;

@@ -234,12 +234,23 @@ describe("projectConfigSchema", () => {
     ).toBe(false);
   });
 
-  it("rejects unsupported project types and package managers", () => {
+  it("accepts known project types and rejects unknown types and package managers", () => {
+    for (const type of ["package", "web", "desktop"]) {
+      expect(
+        normalizeProjectConfig({
+          project: {
+            ...project,
+            type,
+          },
+        }).project.type,
+      ).toBe(type);
+    }
+
     expect(
       projectConfigSchema.safeParse({
         project: {
           ...project,
-          type: "web",
+          type: "mobile",
         },
       }).success,
     ).toBe(false);

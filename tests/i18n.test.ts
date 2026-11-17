@@ -27,6 +27,11 @@ function readMessage(catalog: unknown, key: MessageKey): unknown {
 describe("English message catalog", () => {
   it("covers the initial CLI experience", () => {
     const requiredMessages: MessageKey[] = [
+      "api.errors.invalidConfiguration",
+      "api.errors.projectTypeUnavailable",
+      "api.errors.unsupportedTool",
+      "api.errors.composition.resourceConflict",
+      "api.errors.generationFailure",
       "cli.welcome.title",
       "cli.prompts.projectType.message",
       "cli.prompts.runtime.message",
