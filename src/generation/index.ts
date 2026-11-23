@@ -13,7 +13,7 @@ import {
   unlink,
   writeFile,
 } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, parse, resolve, win32 } from "node:path";
+import { dirname, isAbsolute, join, resolve, win32 } from "node:path";
 import { promisify } from "node:util";
 
 import type { GeneratedProjectFile, ProjectPlan } from "@/project/resources";
@@ -29,7 +29,7 @@ const initialTag = "v0.0.0";
 /** Stable codes for project-generation failures. */
 export const ProjectGenerationErrorCode = {
   InvalidDestination: "invalid-destination",
-  DestinationNotEmpty: "destination-not-empty",
+  DestinationExists: "destination-exists",
   DestinationChanged: "destination-changed",
   InvalidProjectPlan: "invalid-project-plan",
   InvalidFilePath: "invalid-file-path",
@@ -52,8 +52,8 @@ function getErrorMessage(
   switch (code) {
     case ProjectGenerationErrorCode.InvalidDestination:
       return generationMessages.invalidDestination;
-    case ProjectGenerationErrorCode.DestinationNotEmpty:
-      return generationMessages.destinationNotEmpty(destination);
+    case ProjectGenerationErrorCode.DestinationExists:
+      return generationMessages.destinationExists(destination);
     case ProjectGenerationErrorCode.DestinationChanged:
       return generationMessages.destinationChanged(destination);
     case ProjectGenerationErrorCode.InvalidProjectPlan:
@@ -103,12 +103,12 @@ export interface GeneratedProject {
 
 interface DestinationInfo {
   path: string;
-  exists: boolean;
 }
 
 interface ValidatedProjectPlan {
   files: GeneratedProjectFile[];
   installCommand: GeneratedProject["installCommand"];
+  packageName: string;
 }
 
 function isErrorCode(cause: unknown, code: string): boolean {
@@ -251,10 +251,18 @@ function validateProjectPlan(plan: ProjectPlan, destination: string): ValidatedP
       left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
     ),
     installCommand,
+    packageName: plan.package.name,
   };
 }
 
-async function inspectDestination(destination: string): Promise<DestinationInfo> {
+function getProjectDirectoryName(packageName: string): string {
+  return packageName.slice(packageName.lastIndexOf("/") + 1);
+}
+
+async function inspectDestination(
+  destination: string,
+  packageName: string,
+): Promise<DestinationInfo> {
   if (
     typeof destination !== "string" ||
     destination.trim().length === 0 ||
@@ -265,22 +273,16 @@ async function inspectDestination(destination: string): Promise<DestinationInfo>
     throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, destination);
   }
 
-  const absolutePath = resolve(destination);
-
-  if (absolutePath === parse(absolutePath).root) {
-    throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, destination);
-  }
-
-  const parentPath = dirname(absolutePath);
-  const directoryName = basename(absolutePath);
+  const directoryName = getProjectDirectoryName(packageName);
 
   if (isInvalidPathSegment(directoryName)) {
     throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, destination);
   }
+
   let realParentPath: string;
 
   try {
-    realParentPath = await realpath(parentPath);
+    realParentPath = await realpath(resolve(destination));
   } catch (cause) {
     throw new ProjectGenerationError(
       ProjectGenerationErrorCode.InvalidDestination,
@@ -288,6 +290,23 @@ async function inspectDestination(destination: string): Promise<DestinationInfo>
       undefined,
       cause,
     );
+  }
+
+  let parentInfo: Awaited<ReturnType<typeof lstat>>;
+
+  try {
+    parentInfo = await lstat(realParentPath);
+  } catch (cause) {
+    throw new ProjectGenerationError(
+      ProjectGenerationErrorCode.InvalidDestination,
+      destination,
+      undefined,
+      cause,
+    );
+  }
+
+  if (!parentInfo.isDirectory()) {
+    throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, destination);
   }
 
   const targetPath = join(realParentPath, directoryName);
@@ -297,39 +316,22 @@ async function inspectDestination(destination: string): Promise<DestinationInfo>
     targetInfo = await lstat(targetPath);
   } catch (cause) {
     if (isErrorCode(cause, "ENOENT")) {
-      return { path: targetPath, exists: false };
+      return { path: targetPath };
     }
 
     throw new ProjectGenerationError(
       ProjectGenerationErrorCode.InvalidDestination,
-      destination,
+      targetPath,
       undefined,
       cause,
     );
   }
 
   if (!targetInfo.isDirectory() || targetInfo.isSymbolicLink()) {
-    throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, destination);
+    throw new ProjectGenerationError(ProjectGenerationErrorCode.InvalidDestination, targetPath);
   }
 
-  let entries: string[];
-
-  try {
-    entries = await readdir(targetPath);
-  } catch (cause) {
-    throw new ProjectGenerationError(
-      ProjectGenerationErrorCode.InvalidDestination,
-      destination,
-      undefined,
-      cause,
-    );
-  }
-
-  if (entries.length > 0) {
-    throw new ProjectGenerationError(ProjectGenerationErrorCode.DestinationNotEmpty, targetPath);
-  }
-
-  return { path: targetPath, exists: true };
+  throw new ProjectGenerationError(ProjectGenerationErrorCode.DestinationExists, targetPath);
 }
 
 async function writePlannedFiles(
@@ -467,31 +469,20 @@ async function publishProject(stagingPath: string, destination: DestinationInfo)
   const createdDirectories: string[] = [];
 
   try {
-    if (destination.exists) {
-      const entries = await readdir(destination.path);
-
-      if (entries.length > 0) {
+    try {
+      await mkdir(destination.path);
+      createdDirectories.push(destination.path);
+    } catch (cause) {
+      if (isErrorCode(cause, "EEXIST")) {
         throw new ProjectGenerationError(
           ProjectGenerationErrorCode.DestinationChanged,
           destination.path,
+          undefined,
+          cause,
         );
       }
-    } else {
-      try {
-        await mkdir(destination.path);
-        createdDirectories.push(destination.path);
-      } catch (cause) {
-        if (isErrorCode(cause, "EEXIST")) {
-          throw new ProjectGenerationError(
-            ProjectGenerationErrorCode.DestinationChanged,
-            destination.path,
-            undefined,
-            cause,
-          );
-        }
 
-        throw cause;
-      }
+      throw cause;
     }
 
     await copyDirectoryContents(stagingPath, destination.path, createdFiles, createdDirectories);
@@ -512,17 +503,18 @@ async function publishProject(stagingPath: string, destination: DestinationInfo)
 }
 
 /**
- * Writes a validated project plan to a new or empty destination and initializes
- * a local Git repository containing the generated files.
+ * Writes a validated project plan to a new package-name directory inside
+ * the destination parent and initializes a local Git repository.
  *
- * The destination is never overwritten. Dependencies are not installed; the
- * returned install command lets the caller present the next step.
+ * The package directory is never overwritten, even when an existing directory
+ * is empty. Dependencies are not installed; the returned install command lets
+ * the caller present the next step.
  */
 export function generateProject(plan: ProjectPlan, destination: string) {
   return tryResultAsync(
     async () => {
       const validatedPlan = validateProjectPlan(plan, destination);
-      const destinationInfo = await inspectDestination(destination);
+      const destinationInfo = await inspectDestination(destination, validatedPlan.packageName);
       const stagingPath = await mkdtemp(
         join(dirname(destinationInfo.path), ".opinionated-ts-init-"),
       );

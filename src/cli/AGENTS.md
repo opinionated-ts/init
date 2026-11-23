@@ -8,6 +8,7 @@ trigger: "Relevant when changing command parsing, interactive prompts, CLI outpu
 
 - Parse CLI arguments and select interactive or JSON-configured creation.
 - Use Citty for command definitions, argument parsing, command routing, help, and version handling.
+- Read the CLI version from `version.ts`; Semantic Release updates this module through the release script before building.
 - Use Clack for interactive prompts and terminal feedback; keep parsing separate from terminal interaction.
 - Call the shared project-creation API; do not implement configuration resolution or file generation here.
 - Keep terminal input and presentation independent from the programmatic API.

@@ -18,11 +18,12 @@ let gitConfigPath = "";
 function createPlan(
   files: ProjectPlan["files"] = [{ path: "src/index.ts", content: "export {};\n" }],
   packageManager = "bun@1.4.4",
+  packageName = "example-package",
 ): ProjectPlan {
   return {
     files,
     package: {
-      name: "example-package",
+      name: packageName,
       version: "0.0.0",
       description: "A generated test package.",
       type: "module",
@@ -50,7 +51,9 @@ async function git(destination: string, ...args: string[]): Promise<string> {
 }
 
 async function createTemporaryDestination(name: string): Promise<string> {
-  return join(testRoot, name);
+  const destination = join(testRoot, name);
+  await mkdir(destination, { recursive: true });
+  return destination;
 }
 
 beforeAll(async () => {
@@ -75,8 +78,9 @@ afterAll(async () => {
 });
 
 describe("generateProject", () => {
-  it("writes the package plan and initializes one clean commit on main", async () => {
+  it("creates a package-name directory and initializes one clean commit on main", async () => {
     const destination = await createTemporaryDestination("new-project");
+    const projectDirectory = join(destination, "example-package");
     const result = await generateProject(createPlan(), destination);
 
     expect(result.ok).toBe(true);
@@ -86,68 +90,92 @@ describe("generateProject", () => {
     }
 
     expect(result.value).toMatchObject({
-      destination,
+      destination: projectDirectory,
       fileCount: 2,
       installCommand: "bun install",
       branch: "main",
       tag: "v0.0.0",
     });
-    expect(await readFile(join(destination, "src/index.ts"), "utf8")).toBe("export {};\n");
+    expect(await readFile(join(projectDirectory, "src/index.ts"), "utf8")).toBe("export {};\n");
 
-    const packageJson = JSON.parse(await readFile(join(destination, "package.json"), "utf8"));
+    const packageJson = JSON.parse(await readFile(join(projectDirectory, "package.json"), "utf8"));
 
     expect(packageJson).toMatchObject({ name: "example-package" });
-    expect(await git(destination, "branch", "--show-current")).toBe("main");
-    expect(await git(destination, "log", "-1", "--format=%s")).toBe("chore: initialize project");
-    expect(await git(destination, "rev-list", "--count", "HEAD")).toBe("1");
-    expect(await git(destination, "rev-parse", "v0.0.0")).toBe(result.value.commit);
-    expect(await git(destination, "remote")).toBe("");
-    expect(await git(destination, "status", "--porcelain")).toBe("");
-    await expect(readdir(join(destination, "node_modules"))).rejects.toMatchObject({
+    expect(await git(projectDirectory, "branch", "--show-current")).toBe("main");
+    expect(await git(projectDirectory, "log", "-1", "--format=%s")).toBe(
+      "chore: initialize project",
+    );
+    expect(await git(projectDirectory, "rev-list", "--count", "HEAD")).toBe("1");
+    expect(await git(projectDirectory, "rev-parse", "v0.0.0")).toBe(result.value.commit);
+    expect(await git(projectDirectory, "remote")).toBe("");
+    expect(await git(projectDirectory, "status", "--porcelain")).toBe("");
+    await expect(readdir(join(projectDirectory, "node_modules"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
 
-  it("accepts an existing empty destination without replacing it", async () => {
+  it("uses only the unscoped package name for scoped package directories", async () => {
+    const destination = await createTemporaryDestination("scoped-project");
+    const packageName = "@opinionated-ts/example-package";
+    const projectDirectory = join(destination, "example-package");
+    const result = await generateProject(
+      createPlan(undefined, undefined, packageName),
+      destination,
+    );
+
+    expect(result.ok).toBe(true);
+
+    if (!result.ok) {
+      return;
+    }
+
+    expect(result.value.destination).toBe(projectDirectory);
+    const packageJson = JSON.parse(await readFile(join(projectDirectory, "package.json"), "utf8"));
+    expect(packageJson.name).toBe(packageName);
+  });
+
+  it("rejects an existing empty package-name directory", async () => {
     const destination = await createTemporaryDestination("empty-project");
-    await mkdir(destination);
+    const projectDirectory = join(destination, "example-package");
+    await mkdir(projectDirectory);
 
     const result = await generateProject(
       createPlan([{ path: "README.md", content: "# Generated\n" }], "pnpm@12.19.0"),
       destination,
     );
 
-    expect(result.ok).toBe(true);
+    expect(result.ok).toBe(false);
 
-    if (result.ok) {
-      expect(result.value.installCommand).toBe("pnpm install");
+    if (!result.ok) {
+      expect(result.error.code).toBe(ProjectGenerationErrorCode.DestinationExists);
+      expect(result.error.message).toContain("folder with the package name already exists");
     }
 
-    expect(await readFile(join(destination, "README.md"), "utf8")).toBe("# Generated\n");
-    expect(await git(destination, "branch", "--show-current")).toBe("main");
-    expect(await git(destination, "rev-list", "--count", "HEAD")).toBe("1");
+    expect(await readdir(projectDirectory)).toEqual([]);
   });
 
-  it("rejects a non-empty destination without modifying its contents", async () => {
+  it("rejects an existing package-name directory without modifying its contents", async () => {
     const destination = await createTemporaryDestination("existing-project");
-    await mkdir(destination);
-    await writeFile(join(destination, "keep.txt"), "preserve");
+    const projectDirectory = join(destination, "example-package");
+    await mkdir(projectDirectory);
+    await writeFile(join(projectDirectory, "keep.txt"), "preserve");
 
     const result = await generateProject(createPlan(), destination);
 
     expect(result.ok).toBe(false);
 
     if (!result.ok) {
-      expect(result.error.code).toBe(ProjectGenerationErrorCode.DestinationNotEmpty);
+      expect(result.error.code).toBe(ProjectGenerationErrorCode.DestinationExists);
     }
 
-    expect(await readdir(destination)).toEqual(["keep.txt"]);
-    expect(await readFile(join(destination, "keep.txt"), "utf8")).toBe("preserve");
+    expect(await readdir(projectDirectory)).toEqual(["keep.txt"]);
+    expect(await readFile(join(projectDirectory, "keep.txt"), "utf8")).toBe("preserve");
   });
 
-  it("rejects a file as the destination", async () => {
+  it("rejects a file at the package-name path", async () => {
     const destination = await createTemporaryDestination("not-a-directory");
-    await writeFile(destination, "preserve");
+    const projectDirectory = join(destination, "example-package");
+    await writeFile(projectDirectory, "preserve");
 
     const result = await generateProject(createPlan(), destination);
 
@@ -157,7 +185,7 @@ describe("generateProject", () => {
       expect(result.error.code).toBe(ProjectGenerationErrorCode.InvalidDestination);
     }
 
-    expect(await readFile(destination, "utf8")).toBe("preserve");
+    expect(await readFile(projectDirectory, "utf8")).toBe("preserve");
   });
 
   it.each([
@@ -183,7 +211,9 @@ describe("generateProject", () => {
       expect(result.error.code).toBe(ProjectGenerationErrorCode.InvalidFilePath);
     }
 
-    await expect(readdir(destination)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readdir(join(destination, "example-package"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   });
 
   it("rejects duplicate and parent-child file conflicts", async () => {
@@ -216,7 +246,9 @@ describe("generateProject", () => {
       }
     }
 
-    await expect(readdir(destination)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readdir(join(destination, "example-package"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   });
 
   it("does not leave a destination when Git initialization fails", async () => {
@@ -241,7 +273,9 @@ describe("generateProject", () => {
       }
     }
 
-    await expect(readdir(destination)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readdir(join(destination, "example-package"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   });
 
   it("rejects an empty or invalid package manager in the plan", async () => {
@@ -254,6 +288,8 @@ describe("generateProject", () => {
       expect(result.error.code).toBe(ProjectGenerationErrorCode.InvalidProjectPlan);
     }
 
-    await expect(readdir(destination)).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readdir(join(destination, "example-package"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   });
 });

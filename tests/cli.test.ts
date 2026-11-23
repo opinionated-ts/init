@@ -25,6 +25,7 @@ vi.mock("@clack/prompts", () => clack);
 vi.mock("@/index", () => ({ createProject }));
 
 import { cliCommand, executeCliArguments, getCliUsage } from "@/cli";
+import { cliVersion } from "@/cli/version";
 import { messages } from "@/i18n";
 
 let testRoot = "";
@@ -71,7 +72,7 @@ describe("Citty CLI command", () => {
 
     expect(cliCommand.meta).toMatchObject({
       name: "init",
-      version: "0.0.0",
+      version: cliVersion,
     });
     expect(usage).toContain("--config");
     expect(usage).toContain(messages.cli.help.options.config);

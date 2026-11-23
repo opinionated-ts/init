@@ -34,7 +34,7 @@ function createConfig(overrides: Partial<ProjectConfigInput> = {}): ProjectConfi
     project: {
       type: "package",
       ...project,
-      destination: join(testRoot, "generated-package"),
+      destination: testRoot,
     },
     ...overrides,
   };
@@ -62,10 +62,13 @@ afterAll(async () => {
 });
 
 describe("createProject", () => {
-  it("creates a package using the public API and returns the install command", async () => {
-    const destination = join(testRoot, "successful-package");
+  it("creates a package directory from its name using the public API", async () => {
+    const destinationParent = join(testRoot, "successful-package");
+    const destination = join(destinationParent, project.name);
+    await mkdir(destinationParent);
+
     const result = await createProject({
-      project: { type: "package", ...project, destination },
+      project: { type: "package", ...project, destination: destinationParent },
       runtime: { name: "node" },
     });
 
@@ -169,13 +172,14 @@ describe("createProject", () => {
     },
   );
 
-  it("preserves an existing non-empty destination", async () => {
-    const destination = join(testRoot, "existing-package");
-    await mkdir(destination);
+  it("rejects an existing package-name directory without changing its contents", async () => {
+    const destinationParent = join(testRoot, "existing-package");
+    const destination = join(destinationParent, project.name);
+    await mkdir(destination, { recursive: true });
     await writeFile(join(destination, "keep.txt"), "preserve");
 
     const result = await createProject({
-      project: { type: "package", ...project, destination },
+      project: { type: "package", ...project, destination: destinationParent },
     });
 
     expect(result).toMatchObject({
