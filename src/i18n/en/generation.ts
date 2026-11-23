@@ -8,7 +8,7 @@ export const generation = {
     completed: "Project created successfully.",
   },
   errors: {
-    destinationExists: "The destination already exists and is not empty.",
+    destinationExists: "A folder with the package name already exists.",
     destinationUnavailable: "The destination cannot be accessed.",
     invalidPath: "A generated file path is invalid or resolves outside the destination directory.",
     conflictingFiles: "Generated files conflict at the destination path.",
@@ -23,9 +23,9 @@ export const generation = {
 
 /** Detailed generation errors reuse the shared English catalog and add context. */
 export const generationMessages = {
-  invalidDestination: `${generation.errors.destinationUnavailable} Choose a valid destination whose parent directory exists.`,
-  destinationNotEmpty: (destination: string) =>
-    `${generation.errors.destinationExists} Choose a different destination: "${destination}".`,
+  invalidDestination: `${generation.errors.destinationUnavailable} Choose an existing parent directory.`,
+  destinationExists: (destination: string) =>
+    `${generation.errors.destinationExists} Choose a different package name or destination: "${destination}".`,
   destinationChanged: (destination: string) =>
     `${generation.errors.destinationUnavailable} "${destination}" changed during generation. No existing files were overwritten.`,
   invalidProjectPlan: generation.errors.invalidProjectPlan,

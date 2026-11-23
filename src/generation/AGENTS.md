@@ -7,8 +7,10 @@ trigger: "Relevant when changing file planning, destination handling, writes, or
 # Creation pipeline
 
 - Accept a deterministic file plan from `project/`.
+- Treat the requested destination as an existing parent directory.
+- Create a child directory from the package name; reject it if it already exists, even when empty.
 - Validate destination paths and detect conflicts before writing.
-- Write only planned files to the requested local destination.
+- Write only planned files to the new package directory.
 - Initialize local Git on main after successful file generation.
 - Create exactly one initial Conventional Commit and a v0.0.0 tag pointing to it.
 - Do not install generated project dependencies.

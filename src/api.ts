@@ -79,7 +79,7 @@ const compositionMessages = {
  *     type: "package",
  *     name: "my-package",
  *     description: "A reusable TypeScript package.",
- *     destination: "./my-package",
+ *     destination: ".",
  *   },
  * });
  *

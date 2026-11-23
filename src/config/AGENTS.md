@@ -25,6 +25,7 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Default Bun projects to Bun as package manager and Node.js projects to pnpm.
 - Keep exact runtime and package-manager versions configurable through JSON; write them to engines and packageManager in generated package.json.
 - Require package name and description; offer MIT, Apache-2.0, or no license.
+- Treat project.destination as the existing parent directory; generation creates a package-name directory inside it.
 - Allow formatter, linter, and test runner overrides independently.
 - Allow JSON to select every supported option, including combinations omitted from the wizard.
 - Enable CSpell, Commitlint, and Lefthook by default with independent opt-outs.

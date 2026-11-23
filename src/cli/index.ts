@@ -5,9 +5,8 @@ import { loadProjectConfig, ProjectConfigFileError } from "@/config";
 import { messages } from "@/i18n";
 import { createProject } from "@/index";
 
+import { cliVersion } from "./version";
 import { promptForProjectConfig } from "./wizard";
-
-const cliVersion = "0.0.0";
 
 export const cliCommand = defineCommand({
   meta: {
