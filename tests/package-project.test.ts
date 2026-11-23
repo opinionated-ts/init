@@ -303,7 +303,7 @@ describe("composed package projects", () => {
       projectType: createPackageResources(config, toolchain),
     });
 
-    expect(plan.files.map(({ path }) => path)).not.toContain("release.config.js");
+    expect(plan.files.map(({ path }) => path)).not.toContain("release.config.ts");
     expect(plan.files.map(({ path }) => path)).not.toContain(".github/workflows/release.yml");
     expect(
       plan.files.find(({ path }) => path === ".github/workflows/validate.yml")?.content,

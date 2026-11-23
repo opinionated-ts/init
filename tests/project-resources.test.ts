@@ -147,34 +147,35 @@ describe("createValidationResources", () => {
     const resources = createValidationResources(createConfig());
 
     expect(resources.files?.map(({ path }) => path)).toEqual([
-      "cspell.json",
-      "commitlint.config.js",
-      "release.config.js",
+      "cspell.config.ts",
+      "commitlint.config.ts",
+      "release.config.ts",
     ]);
-    expect(fileContent(resources, "cspell.json")).toContain('"language": "en"');
-    expect(fileContent(resources, "commitlint.config.js")).toContain(
+    expect(fileContent(resources, "cspell.config.ts")).toContain('language: "en"');
+    expect(fileContent(resources, "commitlint.config.ts")).toContain(
       "@commitlint/config-conventional",
     );
-    expect(fileContent(resources, "release.config.js")).toContain("@semantic-release/github");
-    expect(fileContent(resources, "release.config.js")).toContain('"main"');
-    expect(fileContent(resources, "release.config.js")).toContain(
+    expect(fileContent(resources, "release.config.ts")).toContain("@semantic-release/github");
+    expect(fileContent(resources, "release.config.ts")).toContain('"main"');
+    expect(fileContent(resources, "release.config.ts")).toContain(
       '{ name: "insiders", prerelease: true }',
     );
-    expect(fileContent(resources, "release.config.js")).toContain(
+    expect(fileContent(resources, "release.config.ts")).toContain(
       '{ name: "canary", prerelease: true }',
     );
-    expect(fileContent(resources, "release.config.js")).not.toContain("group/");
-    expect(fileContent(resources, "release.config.js")).not.toContain("successCommentCondition");
-    expect(fileContent(resources, "release.config.js")).not.toContain("failCommentCondition");
-    expect(fileContent(resources, "release.config.js")).not.toContain("releasedLabels");
-    expect(fileContent(resources, "release.config.js")).toContain('// "@semantic-release/npm"');
-    expect(fileContent(resources, "release.config.js")).not.toContain(
-      '    "@semantic-release/npm",',
-    );
+    expect(fileContent(resources, "release.config.ts")).not.toContain("group/");
+    expect(fileContent(resources, "release.config.ts")).not.toContain("successCommentCondition");
+    expect(fileContent(resources, "release.config.ts")).not.toContain("failCommentCondition");
+    expect(fileContent(resources, "release.config.ts")).not.toContain("releasedLabels");
+    expect(fileContent(resources, "cspell.config.ts")).toContain("defineConfig");
+    expect(fileContent(resources, "commitlint.config.ts")).toContain("satisfies UserConfig");
+    expect(fileContent(resources, "release.config.ts")).toContain("satisfies Options");
+    expect(fileContent(resources, "release.config.ts")).not.toContain('"@semantic-release/npm"');
     expect(dependencyNames(resources)).toEqual([
       "cspell",
       "@commitlint/cli",
       "@commitlint/config-conventional",
+      "@commitlint/types",
       "semantic-release",
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",
@@ -194,9 +195,9 @@ describe("createValidationResources", () => {
       }),
     );
 
-    expect(fileContent(resources, "release.config.js")).toContain('    "@semantic-release/npm",');
-    expect(fileContent(resources, "release.config.js")).not.toContain('// "@semantic-release/npm"');
-    expect(fileContent(resources, "release.config.js")).not.toContain("@semantic-release/github");
+    expect(fileContent(resources, "release.config.ts")).toContain('    "@semantic-release/npm",');
+    expect(fileContent(resources, "release.config.ts")).toContain("satisfies Options");
+    expect(fileContent(resources, "release.config.ts")).not.toContain("@semantic-release/github");
     expect(dependencyNames(resources)).toContain("@semantic-release/npm");
     expect(dependencyNames(resources)).not.toContain("@semantic-release/github");
     expect(dependencyNames(resources)).toContain("semantic-release");
@@ -243,9 +244,9 @@ describe("composed configuration resources", () => {
     });
 
     expect(plan.files.map(({ path }) => path)).toEqual([
-      "cspell.json",
-      "commitlint.config.js",
-      "release.config.js",
+      "cspell.config.ts",
+      "commitlint.config.ts",
+      "release.config.ts",
       "oxfmt.config.ts",
       "oxlint.config.ts",
       "vitest.config.ts",
@@ -253,6 +254,7 @@ describe("composed configuration resources", () => {
     expect(plan.package.devDependencies).toMatchObject({
       cspell: "^10.3.6",
       "@commitlint/cli": "^21.2.3",
+      "@commitlint/types": "^21.2.3",
       "semantic-release": "^25.0.9",
       oxfmt: "^0.72.0",
       oxlint: "^1.87.0",

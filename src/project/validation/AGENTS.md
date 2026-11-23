@@ -14,6 +14,12 @@ trigger: "Relevant when changing generated scripts, hooks, CI checks, release or
 - Compose `fix` from linter and formatter fix commands only.
 - Allow project types to contribute additional scripts without duplicating shared scripts.
 
+# Tool configuration
+
+- Generate TypeScript config files whenever the tool supports them.
+- Use the tool's `defineConfig` helper when available; otherwise use `satisfies` with its exported config type.
+- Keep JSON only for formats that require it, such as `package.json` and `tsconfig.json`.
+
 # Lefthook
 
 - Run pre-commit fixes on staged files only.
