@@ -25,4 +25,4 @@ bun x @opinionated-ts/init --name my-package --runtime bun --no-interactive
 
 The project is created at `<destination>/<name>`. The default destination is the current directory.
 
-See the [documentation index](./docs/index.md) for the [CLI guide](./docs/cli.md) and complete argument reference.
+See the [documentation index](./docs/index.md) for the [CLI guide](./docs/cli.md) and complete argument reference. Browse the [generated Bun and Node.js examples](./examples/README.md) to inspect the default project output.

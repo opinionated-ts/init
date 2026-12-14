@@ -13,3 +13,4 @@ trigger: "Relevant when adding or changing tests."
 - Verify generated package metadata, runtime scripts, shared Ox config files, and runtime-specific dependencies.
 - Create generated projects in temporary directories and clean them in `finally` blocks.
 - Do not install generated-project dependencies or access the network in tests.
+- Exclude checked-in generated projects under `examples/` from the root Vitest suite; validate those snapshots with their own runtime-specific tooling.

@@ -346,6 +346,15 @@ describe("Citty CLI command", () => {
     expect(process.exitCode).toBe(0);
   });
 
+  it("rejects ecosystem package names outside the catalog", async () => {
+    await expect(
+      executeCliArguments(
+        ["--name", "invalid-package", "--ecosystem-packages", "@unknown/package"],
+        false,
+      ),
+    ).rejects.toThrow(messages.cli.errors.unknownEcosystemPackage("@unknown/package"));
+  });
+
   it("reports API failures and does not display a success message", async () => {
     createProject.mockResolvedValueOnce({
       ok: false,

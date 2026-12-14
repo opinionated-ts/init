@@ -1,0 +1,91 @@
+name: Validate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - canary
+      - insiders
+      - "group/**"
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate project
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.0
+        with:
+          run_install: false
+          cache: true
+          cache_dependency_path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install
+      - name: Run validations
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -uo pipefail
+
+          declare -a check_names=()
+          declare -a check_process_ids=()
+
+          start_check() {
+            local name="$1"
+            shift
+            local command="$*"
+            bash -euo pipefail -c "$command" >"$RUNNER_TEMP/$name.log" 2>&1 &
+            check_names+=("$name")
+            check_process_ids+=("$!")
+          }
+
+          start_check format oxfmt --check
+          start_check lint oxlint
+          start_check spelling pnpm exec cspell lint .
+          start_check commitlint pnpm exec commitlint --from="$BASE_SHA" --to="$HEAD_SHA" --verbose
+          start_check tests pnpm run tests
+          start_check audit pnpm audit
+
+          status=0
+          for index in "${!check_process_ids[@]}"; do
+            if wait "${check_process_ids[$index]}"; then
+              result=passed
+            else
+              result=failed
+              status=1
+            fi
+            echo "::group::${check_names[$index]} (${result})"
+            cat "$RUNNER_TEMP/${check_names[$index]}.log"
+            echo "::endgroup::"
+          done
+
+          exit "$status"
+
+      - name: Record validated project tree
+        run: git rev-parse "HEAD^{tree}" > "$RUNNER_TEMP/validated-project-tree.sha"
+      - name: Upload validated project tree
+        uses: actions/upload-artifact@v7
+        with:
+          name: validated-project-tree-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/validated-project-tree.sha
+          if-no-files-found: error
+          retention-days: 90

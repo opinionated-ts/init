@@ -21,6 +21,12 @@ export const ecosystemPackageNames = [
 
 export type EcosystemPackageName = (typeof ecosystemPackageNames)[number];
 
+const ecosystemPackageNameSet = new Set<string>(ecosystemPackageNames);
+
+export function isEcosystemPackageName(value: string): value is EcosystemPackageName {
+  return ecosystemPackageNameSet.has(value);
+}
+
 export const ecosystemPackageCatalog: Record<EcosystemPackageName, EcosystemPackageDefinition> = {
   "@opinionated-ts/result": {
     version: "^1.0.0",

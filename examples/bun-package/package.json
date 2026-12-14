@@ -1,0 +1,58 @@
+{
+  "name": "bun-package",
+  "version": "0.0.0",
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "format:fix": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
+    "linter:fix": "bun lint --no-script --fix",
+    "linter:check": "bun lint --no-script",
+    "tests": "bun test",
+    "tests:watch": "bun test --watch",
+    "coverage": "bun test --coverage",
+    "audit": "bun audit",
+    "audit:fix": "bun audit fix",
+    "cspell:check": "cspell lint .",
+    "type:check": "bun check --no-script",
+    "check": "bun run format:check && bun run linter:check && bun run cspell:check && bun run type:check && bun run tests && bun run audit",
+    "fix": "bun run linter:fix && bun run format:fix",
+    "release": "semantic-release",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "start": "bun run build && bun ./dist/index.mjs"
+  },
+  "dependencies": {
+    "@opinionated-ts/result": "^1.0.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "@commitlint/types": "^21.2.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/github": "^12.0.9",
+    "@semantic-release/release-notes-generator": "^14.1.1",
+    "@types/bun": "^1.4.2",
+    "cspell": "^10.3.6",
+    "lefthook": "^2.1.17",
+    "semantic-release": "^25.0.9",
+    "tsdown": "^0.23.1",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "bun": "1.4.4"
+  },
+  "packageManager": "bun@1.4.4"
+}

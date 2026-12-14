@@ -10,7 +10,15 @@ export default {
     [
       "@semantic-release/exec",
       {
-        prepareCmd: "bun run scripts/set-cli-version.ts ${nextRelease.version} && bun run build",
+        prepareCmd:
+          "bun run scripts/set-cli-version.ts ${nextRelease.version} && bun run build && bun run examples:generate",
+      },
+    ],
+    [
+      "@semantic-release/git",
+      {
+        assets: ["examples/**/*"],
+        message: "chore(examples): refresh generated project examples [skip ci]",
       },
     ],
 

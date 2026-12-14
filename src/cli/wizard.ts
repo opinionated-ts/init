@@ -50,6 +50,8 @@ function getCustomizationOptions(config: PartialProjectConfigInput) {
         return config.features?.typeCheck === undefined;
       case "testRunner":
         return config.tools?.testRunner === undefined;
+      default:
+        return false;
     }
   });
 }

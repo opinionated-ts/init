@@ -1,7 +1,6 @@
 import type { ArgsDef, ParsedArgs } from "citty";
 
 import type { ProjectConfigInput } from "@/config";
-import type { EcosystemPackageName } from "@/ecosystem/catalog";
 
 import {
   formatterNames,
@@ -13,6 +12,7 @@ import {
   runtimeNames,
   testRunnerNames,
 } from "@/config/schema";
+import { isEcosystemPackageName, type EcosystemPackageName } from "@/ecosystem/catalog";
 import { messages } from "@/i18n";
 
 export const cliArguments = {
@@ -128,17 +128,30 @@ export const cliArguments = {
 
 export type CliArguments = ParsedArgs<typeof cliArguments>;
 
+function parseEcosystemPackages(value: string | undefined): EcosystemPackageName[] | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  return value
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => {
+      if (!isEcosystemPackageName(name)) {
+        throw new Error(messages.cli.errors.unknownEcosystemPackage(name));
+      }
+
+      return name;
+    });
+}
+
 export type PartialProjectConfigInput = Omit<ProjectConfigInput, "project"> & {
   project: Partial<ProjectConfigInput["project"]>;
 };
 
 /** Maps supplied Citty arguments without applying defaults or discarding partial input. */
 export function createProjectConfigFromArgs(args: CliArguments): PartialProjectConfigInput {
-  const ecosystemPackages = args["ecosystem-packages"]
-    ?.split(",")
-    .map((name) => name.trim())
-    .filter(Boolean) as EcosystemPackageName[] | undefined;
-
   return {
     project: {
       type: args["project-type"],
@@ -173,6 +186,6 @@ export function createProjectConfigFromArgs(args: CliArguments): PartialProjectC
     validation: {
       prePush: args["pre-push"],
     },
-    ecosystemPackages,
+    ecosystemPackages: parseEcosystemPackages(args["ecosystem-packages"]),
   };
 }

@@ -141,6 +141,8 @@ export const cli = {
   },
   errors: {
     unknownArgument: "The supplied argument is not supported.",
+    unknownEcosystemPackage: (name: string) =>
+      `The package "${name}" is not available in the Opinionated TS catalog.`,
     missingProjectName:
       "Project name is required. Provide it with --name <name> or run in an interactive terminal.",
     projectTypeUnavailable:
