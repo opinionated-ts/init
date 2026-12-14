@@ -106,6 +106,8 @@ export const cli = {
       noNpmPublish: "Disable npm publishing.",
       prePush: "Validation to run before pushing.",
       ecosystemPackages: "Comma-separated Opinionated TS packages to include.",
+      interactive: "Allow interactive prompts when required arguments are missing.",
+      noInteractive: "Fail instead of prompting when required arguments are missing.",
     },
     examplesTitle: "Examples",
     examples: {
@@ -114,6 +116,8 @@ export const cli = {
   },
   errors: {
     unknownArgument: "The supplied argument is not supported.",
+    missingProjectName:
+      "Project name is required. Provide it with --name <name> or run in an interactive terminal.",
     projectTypeUnavailable:
       'The "{projectType}" project type is not available yet. Choose Package to continue.',
     creationFailed: "Project creation failed.",

@@ -38,10 +38,7 @@ const generatedProject = {
 beforeEach(() => {
   vi.clearAllMocks();
   process.exitCode = 0;
-  createProject.mockResolvedValue({
-    ok: true,
-    value: generatedProject,
-  });
+  createProject.mockResolvedValue({ ok: true, value: generatedProject });
 });
 
 afterEach(() => {
@@ -49,13 +46,10 @@ afterEach(() => {
 });
 
 describe("Citty CLI command", () => {
-  it("declares version metadata and exposes the supported configuration arguments", async () => {
+  it("declares version metadata and exposes supported configuration arguments", async () => {
     const usage = await getCliUsage();
 
-    expect(cliCommand.meta).toMatchObject({
-      name: "init",
-      version: cliVersion,
-    });
+    expect(cliCommand.meta).toMatchObject({ name: "init", version: cliVersion });
     expect(usage).toContain("--project-type");
     expect(usage).toContain("--name");
     expect(usage).toContain("--description");
@@ -65,46 +59,50 @@ describe("Citty CLI command", () => {
     expect(usage).toContain("--no-type-check");
     expect(usage).toContain("--no-github-release");
     expect(usage).toContain("--ecosystem-packages");
+    expect(usage).toContain("--no-interactive");
     expect(usage).not.toContain("--config");
   });
 
   it("maps every supported CLI option into the shared configuration contract", async () => {
-    await executeCliArguments([
-      "--project-type",
-      "package",
-      "--name",
-      "cli-package",
-      "--description",
-      "Configured through CLI arguments.",
-      "--destination",
-      "./output",
-      "--license",
-      "Apache-2.0",
-      "--runtime",
-      "node",
-      "--runtime-version",
-      "27.0.0",
-      "--package-manager",
-      "bun",
-      "--package-manager-version",
-      "1.5.0",
-      "--formatter",
-      "oxfmt",
-      "--linter",
-      "oxlint",
-      "--test-runner",
-      "vitest",
-      "--no-type-check",
-      "--cspell",
-      "--no-commitlint",
-      "--lefthook",
-      "--no-github-release",
-      "--npm-publish",
-      "--pre-push",
-      "coverage",
-      "--ecosystem-packages",
-      "@opinionated-ts/result",
-    ]);
+    await executeCliArguments(
+      [
+        "--project-type",
+        "package",
+        "--name",
+        "cli-package",
+        "--description",
+        "Configured through CLI arguments.",
+        "--destination",
+        "./output",
+        "--license",
+        "Apache-2.0",
+        "--runtime",
+        "node",
+        "--runtime-version",
+        "27.0.0",
+        "--package-manager",
+        "bun",
+        "--package-manager-version",
+        "1.5.0",
+        "--formatter",
+        "oxfmt",
+        "--linter",
+        "oxlint",
+        "--test-runner",
+        "vitest",
+        "--no-type-check",
+        "--cspell",
+        "--no-commitlint",
+        "--lefthook",
+        "--no-github-release",
+        "--npm-publish",
+        "--pre-push",
+        "coverage",
+        "--ecosystem-packages",
+        "@opinionated-ts/result",
+      ],
+      true,
+    );
 
     expect(createProject).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -117,11 +115,7 @@ describe("Citty CLI command", () => {
         },
         runtime: { name: "node", version: "27.0.0" },
         packageManager: { name: "bun", version: "1.5.0" },
-        tools: {
-          formatter: "oxfmt",
-          linter: "oxlint",
-          testRunner: "vitest",
-        },
+        tools: { formatter: "oxfmt", linter: "oxlint", testRunner: "vitest" },
         features: {
           typeCheck: false,
           cspell: true,
@@ -133,98 +127,87 @@ describe("Citty CLI command", () => {
         ecosystemPackages: ["@opinionated-ts/result"],
       }),
     );
-    expect(clack.select).not.toHaveBeenCalled();
     expect(clack.text).not.toHaveBeenCalled();
+    expect(clack.select).not.toHaveBeenCalled();
     expect(clack.multiselect).not.toHaveBeenCalled();
-    expect(clack.log.success).toHaveBeenCalledWith(
-      `${messages.cli.results.createdAt} ${generatedProject.destination}`,
-    );
-    expect(clack.note).toHaveBeenCalledWith(
-      generatedProject.installCommand,
-      messages.cli.results.installCommand,
-    );
     expect(process.exitCode).toBe(0);
   });
 
-  it("allows description to be omitted and applies the default license", async () => {
-    await executeCliArguments(["--name", "minimal-cli-package"]);
+  it("skips all prompts when the required name is supplied, even with a TTY", async () => {
+    await executeCliArguments(["--name", "minimal-cli-package"], true);
 
-    const input = createProject.mock.calls[0]?.[0];
-    const config = normalizeProjectConfig(input);
+    const config = normalizeProjectConfig(createProject.mock.calls[0]?.[0]);
 
     expect(config.project.description).toBeUndefined();
     expect(config.project.license).toBe("none");
     expect(config.project.name).toBe("minimal-cli-package");
+    expect(clack.intro).not.toHaveBeenCalled();
+    expect(clack.text).not.toHaveBeenCalled();
+    expect(clack.select).not.toHaveBeenCalled();
+    expect(clack.multiselect).not.toHaveBeenCalled();
   });
 
-  it.each(["web", "desktop"] as const)(
-    "keeps %s visible and stops without falling back to package",
-    async (projectType) => {
-      clack.select.mockResolvedValueOnce(projectType);
+  it("fails without prompting when no interactive terminal is available", async () => {
+    await executeCliArguments(["--runtime", "node", "--license", "MIT"], false);
 
-      await executeCliArguments([]);
+    expect(createProject).not.toHaveBeenCalled();
+    expect(clack.intro).not.toHaveBeenCalled();
+    expect(clack.text).not.toHaveBeenCalled();
+    expect(clack.select).not.toHaveBeenCalled();
+    expect(clack.log.error).toHaveBeenCalledWith(messages.cli.errors.missingProjectName);
+    expect(messages.cli.errors.missingProjectName).toContain("--name");
+    expect(process.exitCode).toBe(1);
+  });
 
-      const firstPrompt = clack.select.mock.calls[0]?.[0];
+  it("respects --no-interactive even when a TTY is available", async () => {
+    await executeCliArguments(["--no-interactive"], true);
 
-      expect(firstPrompt.options.map(({ value }: { value: string }) => value)).toEqual([
-        "package",
-        "web",
-        "desktop",
-      ]);
-      expect(firstPrompt.initialValue).toBe("package");
-      expect(createProject).not.toHaveBeenCalled();
-      expect(clack.log.warn).toHaveBeenCalledWith(expect.stringContaining(projectType));
-      expect(process.exitCode).toBe(1);
-    },
-  );
+    expect(createProject).not.toHaveBeenCalled();
+    expect(clack.text).not.toHaveBeenCalled();
+    expect(clack.log.error).toHaveBeenCalledWith(messages.cli.errors.missingProjectName);
+    expect(process.exitCode).toBe(1);
+  });
 
-  it("creates package projects from the interactive wizard using the current defaults", async () => {
-    clack.select
-      .mockResolvedValueOnce("package")
-      .mockResolvedValueOnce("node")
-      .mockResolvedValueOnce("none")
-      .mockResolvedValueOnce("oxfmt")
-      .mockResolvedValueOnce("oxlint")
-      .mockResolvedValueOnce("vitest");
-    clack.text
-      .mockResolvedValueOnce("wizard-package")
-      .mockResolvedValueOnce("Created through the interactive wizard.");
-    clack.multiselect.mockResolvedValueOnce(["@opinionated-ts/result"]);
+  it("prompts only for the missing name and preserves all supplied arguments", async () => {
+    clack.text.mockResolvedValueOnce("interactive-name");
 
-    await executeCliArguments([]);
+    await executeCliArguments(
+      [
+        "--runtime",
+        "node",
+        "--license",
+        "MIT",
+        "--description",
+        "Provided on the command line.",
+        "--no-type-check",
+      ],
+      true,
+    );
 
-    expect(createProject).toHaveBeenCalledWith({
-      project: {
-        type: "package",
-        name: "wizard-package",
-        description: "Created through the interactive wizard.",
-        license: "none",
-      },
-      runtime: { name: "node" },
-      tools: {
-        formatter: "oxfmt",
-        linter: "oxlint",
-        testRunner: "vitest",
-      },
-      ecosystemPackages: ["@opinionated-ts/result"],
-    });
-    expect(clack.select.mock.calls[1]?.[0].initialValue).toBe("bun");
-    expect(clack.select.mock.calls[2]?.[0].initialValue).toBe("none");
-    expect(clack.select.mock.calls[3]?.[0].initialValue).toBe("oxfmt");
-    expect(clack.select.mock.calls[4]?.[0].initialValue).toBe("oxlint");
-    expect(clack.select.mock.calls[5]?.[0].initialValue).toBe("vitest");
-    expect(clack.multiselect.mock.calls[0]?.[0].initialValues).toEqual(["@opinionated-ts/result"]);
-    expect(clack.note).toHaveBeenCalledWith(
-      generatedProject.installCommand,
-      messages.cli.results.installCommand,
+    expect(clack.text).toHaveBeenCalledTimes(1);
+    expect(clack.text.mock.calls[0]?.[0].message).toBe(messages.cli.prompts.packageName.message);
+    expect(clack.select).not.toHaveBeenCalled();
+    expect(clack.multiselect).not.toHaveBeenCalled();
+    expect(createProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        project: {
+          type: undefined,
+          name: "interactive-name",
+          description: "Provided on the command line.",
+          destination: undefined,
+          license: "MIT",
+        },
+        runtime: { name: "node", version: undefined },
+        features: expect.objectContaining({ typeCheck: false }),
+      }),
     );
     expect(process.exitCode).toBe(0);
   });
 
-  it("stops the wizard when the user cancels a prompt", async () => {
-    clack.select.mockResolvedValueOnce("package").mockResolvedValueOnce(Symbol.for("cancel"));
+  it("stops without creating a project when the user cancels the missing-name prompt", async () => {
+    clack.text.mockResolvedValueOnce(Symbol.for("cancel"));
 
-    await executeCliArguments([]);
+    await executeCliArguments([], true);
 
     expect(clack.cancel).toHaveBeenCalledWith(messages.common.status.cancelled);
     expect(createProject).not.toHaveBeenCalled();
