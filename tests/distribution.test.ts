@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -12,6 +13,74 @@ import packageJson from "../package.json" with { type: "json" };
 const executeFile = promisify(execFile);
 const projectRoot = process.cwd();
 const distDirectory = join(projectRoot, "dist");
+const cliBundlePath = join(distDirectory, "cli.mjs");
+
+type RuntimeName = "bun" | "node";
+type GeneratedManifest = {
+  name: string;
+  description?: string;
+  license?: string;
+  packageManager: string;
+  scripts: Record<string, string>;
+  devDependencies: Record<string, string>;
+};
+
+async function generateCliProject(runtime: RuntimeName, license: "none" | "MIT") {
+  const name = `cli-e2e-${runtime}`;
+  const description = `Generated through the ${runtime} CLI path.`;
+  const destination = await mkdtemp(join(tmpdir(), "opinionated-ts-init-e2e-"));
+
+  try {
+    await executeFile(
+      "bun",
+      [
+        cliBundlePath,
+        "--no-interactive",
+        "--name",
+        name,
+        "--destination",
+        destination,
+        "--runtime",
+        runtime,
+        "--description",
+        description,
+        "--license",
+        license,
+        "--no-cspell",
+        "--no-commitlint",
+        "--no-lefthook",
+        "--no-github-release",
+        "--no-npm-publish",
+      ],
+      {
+        cwd: projectRoot,
+        windowsHide: true,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "CLI integration test",
+          GIT_AUTHOR_EMAIL: "cli-integration@example.invalid",
+          GIT_COMMITTER_NAME: "CLI integration test",
+          GIT_COMMITTER_EMAIL: "cli-integration@example.invalid",
+        },
+      },
+    );
+
+    const projectDirectory = join(destination, name);
+    const manifest = JSON.parse(
+      await readFile(join(projectDirectory, "package.json"), "utf8"),
+    ) as GeneratedManifest;
+
+    return {
+      manifest,
+      readme: await readFile(join(projectDirectory, "README.md"), "utf8"),
+      files: await readdir(projectDirectory),
+      formatterConfig: await readFile(join(projectDirectory, "oxfmt.config.ts"), "utf8"),
+      linterConfig: await readFile(join(projectDirectory, "oxlint.config.ts"), "utf8"),
+    };
+  } finally {
+    await rm(destination, { recursive: true, force: true });
+  }
+}
 
 beforeAll(async () => {
   await executeFile("bun", ["run", "build"], {
@@ -93,4 +162,60 @@ describe("published package", () => {
       expect(result.error.code).toBe(api.ProjectCreationErrorCode.InvalidConfiguration);
     }
   });
+
+  it("fails without a TTY when a required project name is missing", async () => {
+    const execution = executeFile("bun", [cliBundlePath, "--no-interactive"], {
+      cwd: projectRoot,
+      windowsHide: true,
+    });
+
+    await expect(execution).rejects.toMatchObject({ code: 1 });
+    await execution.catch((error: { stdout?: string; stderr?: string }) => {
+      expect(`${error.stdout ?? ""}\n${error.stderr ?? ""}`).toContain("--name");
+    });
+  });
+
+  it.each([
+    { runtime: "bun", license: "none" },
+    { runtime: "node", license: "MIT" },
+  ] as const)(
+    "creates a complete $runtime project from CLI arguments without prompts",
+    async ({ runtime, license }) => {
+      const project = await generateCliProject(runtime, license);
+      const { manifest, readme, files, formatterConfig, linterConfig } = project;
+
+      expect(manifest.name).toBe(`cli-e2e-${runtime}`);
+      expect(manifest.description).toBe(`Generated through the ${runtime} CLI path.`);
+      expect(readme).toContain(manifest.description);
+      expect(files).toContain("oxfmt.config.ts");
+      expect(files).toContain("oxlint.config.ts");
+      expect(formatterConfig).toContain('ignorePatterns: ["dist/**", "coverage/**"]');
+      expect(linterConfig).toContain('ignorePatterns: ["dist/**", "coverage/**"]');
+
+      if (runtime === "bun") {
+        expect(manifest.packageManager).toBe("bun@1.4.4");
+        expect(manifest.scripts["format:fix"]).toBe("bun fmt --no-script");
+        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script");
+        expect(manifest.scripts["type:check"]).toBe("bun check --no-script");
+        expect(manifest.devDependencies).not.toHaveProperty("oxfmt");
+        expect(manifest.devDependencies).not.toHaveProperty("oxlint");
+        expect(linterConfig).toContain("typeAware: false");
+        expect(linterConfig).toContain("typeCheck: false");
+        expect(manifest).not.toHaveProperty("license");
+        expect(files).not.toContain("LICENSE");
+      } else {
+        expect(manifest.packageManager).toBe("pnpm@12.19.0");
+        expect(manifest.scripts["format:fix"]).toBe("oxfmt --write");
+        expect(manifest.scripts["linter:check"]).toBe("oxlint");
+        expect(manifest.scripts).not.toHaveProperty("type:check");
+        expect(manifest.devDependencies).toHaveProperty("oxfmt");
+        expect(manifest.devDependencies).toHaveProperty("oxlint");
+        expect(manifest.devDependencies).toHaveProperty("oxlint-tsgolint");
+        expect(linterConfig).toContain("typeAware: true");
+        expect(linterConfig).toContain("typeCheck: true");
+        expect(manifest.license).toBe("MIT");
+        expect(files).toContain("LICENSE");
+      }
+    },
+  );
 });
