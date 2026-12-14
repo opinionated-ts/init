@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { cliVersion } from "@/cli/version";
 
@@ -16,14 +17,15 @@ const distDirectory = join(projectRoot, "dist");
 const cliBundlePath = join(distDirectory, "cli.mjs");
 
 type RuntimeName = "bun" | "node";
-type GeneratedManifest = {
-  name: string;
-  description?: string;
-  license?: string;
-  packageManager: string;
-  scripts: Record<string, string>;
-  devDependencies: Record<string, string>;
-};
+const generatedManifestSchema = z.object({
+  name: z.string(),
+  description: z.string().optional(),
+  license: z.string().optional(),
+  packageManager: z.string(),
+  scripts: z.record(z.string(), z.string()),
+  dependencies: z.record(z.string(), z.string()).optional(),
+  devDependencies: z.record(z.string(), z.string()),
+});
 
 async function generateCliProject(runtime: RuntimeName, license: "none" | "MIT") {
   const name = `cli-e2e-${runtime}`;
@@ -66,9 +68,9 @@ async function generateCliProject(runtime: RuntimeName, license: "none" | "MIT")
     );
 
     const projectDirectory = join(destination, name);
-    const manifest = JSON.parse(
-      await readFile(join(projectDirectory, "package.json"), "utf8"),
-    ) as GeneratedManifest;
+    const manifest = generatedManifestSchema.parse(
+      JSON.parse(await readFile(join(projectDirectory, "package.json"), "utf8")),
+    );
 
     return {
       manifest,
@@ -215,6 +217,34 @@ describe("published package", () => {
         expect(linterConfig).toContain("typeCheck: true");
         expect(manifest.license).toBe("MIT");
         expect(files).toContain("LICENSE");
+      }
+    },
+  );
+
+  it.each([
+    { runtime: "bun", packageManager: "bun@1.4.4" },
+    { runtime: "node", packageManager: "pnpm@12.19.0" },
+  ] as const)(
+    "keeps the committed $runtime example aligned with default settings",
+    async ({ runtime, packageManager }) => {
+      const exampleDirectory = join(projectRoot, "examples", `${runtime}-package`);
+      const manifest = generatedManifestSchema.parse(
+        JSON.parse(await readFile(join(exampleDirectory, "package.json"), "utf8")),
+      );
+      const files = await readdir(exampleDirectory);
+
+      expect(manifest.name).toBe(`${runtime}-package`);
+      expect(manifest.packageManager).toBe(packageManager);
+      expect(manifest.license).toBeUndefined();
+      expect(manifest.dependencies).toHaveProperty("@opinionated-ts/result", "^1.0.0");
+      expect(files).not.toContain(".git");
+
+      if (runtime === "bun") {
+        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script");
+        expect(manifest.devDependencies).not.toHaveProperty("oxlint");
+      } else {
+        expect(manifest.scripts["linter:check"]).toBe("oxlint");
+        expect(manifest.devDependencies).toHaveProperty("oxlint");
       }
     },
   );

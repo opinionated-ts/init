@@ -21,7 +21,7 @@ export const cliCommand = defineCommand({
     let config = createProjectConfigFromArgs(args);
 
     if (config.project.name === undefined) {
-      if (args.interactive === false || !(data?.isInteractive ?? hasInteractiveTerminal())) {
+      if (!args.interactive || !(data?.isInteractive ?? hasInteractiveTerminal())) {
         p.log.error(messages.cli.errors.missingProjectName);
         process.exitCode = 1;
         return;
@@ -38,7 +38,22 @@ export const cliCommand = defineCommand({
       config = wizard.config;
     }
 
-    const result = await createProject(config as ProjectConfigInput);
+    const projectName = config.project.name;
+
+    if (projectName === undefined) {
+      p.log.error(messages.cli.errors.missingProjectName);
+      process.exitCode = 1;
+      return;
+    }
+
+    const completeConfig = {
+      ...config,
+      project: {
+        ...config.project,
+        name: projectName,
+      },
+    } satisfies ProjectConfigInput;
+    const result = await createProject(completeConfig);
 
     if (!result.ok) {
       p.log.error(result.error.message);
@@ -54,7 +69,7 @@ export const cliCommand = defineCommand({
 
 /** Returns whether both standard streams are attached to an interactive terminal or PTY. */
 export function hasInteractiveTerminal(): boolean {
-  return process.stdin.isTTY === true && process.stdout.isTTY === true;
+  return process.stdin.isTTY && process.stdout.isTTY;
 }
 
 /** Runs the Citty command-line entry point, including built-in help and version flags. */

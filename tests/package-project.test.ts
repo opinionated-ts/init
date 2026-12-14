@@ -110,6 +110,8 @@ describe("createPackageResources", () => {
     expect(scriptCommands(bunResources)["start"]).toBe("bun run build && bun ./dist/index.mjs");
     expect(fileContent(bunResources, "tests/index.test.ts")).toContain('from "bun:test"');
     expect(fileContent(nodeResources, "tests/index.test.ts")).toContain('from "vitest"');
+    expect(fileContent(bunResources, "tsconfig.json")).toContain('"types": ["bun"]');
+    expect(fileContent(nodeResources, "tsconfig.json")).toContain('"types": ["node"]');
     expect(scriptCommands(nodeResources)["start"]).toBe("pnpm run build && node ./dist/index.mjs");
     expect(dependencyVersions(bunResources)).toMatchObject({
       tsdown: "^0.23.1",

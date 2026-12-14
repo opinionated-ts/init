@@ -22,6 +22,12 @@ trigger: "Relevant to product scope, supported project types, generated-project 
 - Offer only implemented project types in the wizard. Version 1 offers `package`; the CLI still recognizes `web` and `desktop` so it can return an explicit unavailable error for them.
 - Compose output from selected files and fragments; never copy complete template repositories.
 
+# Generated examples
+
+- Keep `examples/` as committed snapshots generated from the current `supportedProjectTypes` and `runtimeNames` matrix.
+- Regenerate snapshots with `bun run examples:generate`; Semantic Release runs this after building and commits changed snapshots with `@semantic-release/git`.
+- Do not add examples for unavailable project types or edit generated example contents manually.
+
 # Boundaries
 
 - Generate files in a local destination, initialize Git on main, create one Conventional Commit, and add the v0.0.0 tag.

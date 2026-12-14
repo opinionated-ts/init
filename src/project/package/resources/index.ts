@@ -296,6 +296,7 @@ export function createPackageFiles(config: ProjectConfig): ProjectFileResource[]
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
+    "types": ["${config.runtime.name === "bun" ? "bun" : "node"}"],
     "skipLibCheck": true
   },
   "include": ["src", "tests", "*.config.ts"],
