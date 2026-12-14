@@ -34,7 +34,8 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Include Semantic Release only when at least one release target is enabled; disabling both removes all release support.
 - Make every optional generated feature configurable through CLI arguments and the programmatic API.
 - Allow pre-push validation to select tests or coverage.
-- Generate minimal local tool configs; do not use @opinionated-ts/config in version 1.
+- Generate shared TypeScript Oxfmt/Oxlint-compatible configs for Bun and Node.js; keep them dependency-free so Bun can consume them without installing OX packages.
+- Do not use @opinionated-ts/config in version 1.
 
 # Boundaries
 

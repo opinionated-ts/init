@@ -19,7 +19,7 @@ trigger: "Relevant to product scope, supported project types, generated-project 
 # Version 1
 
 - Implement generation for `package` only.
-- Keep `web` and `desktop` visible in the project-type prompt; selecting either reports that it is not yet available and stops.
+- Offer only implemented project types in the wizard. Version 1 offers `package`; the CLI still recognizes `web` and `desktop` so it can return an explicit unavailable error for them.
 - Compose output from selected files and fragments; never copy complete template repositories.
 
 # Boundaries
