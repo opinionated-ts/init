@@ -118,16 +118,22 @@ export const cliArguments = {
     valueHint: "<names>",
     description: messages.cli.help.options.ecosystemPackages,
   },
+  interactive: {
+    type: "boolean",
+    default: true,
+    description: messages.cli.help.options.interactive,
+    negativeDescription: messages.cli.help.options.noInteractive,
+  },
 } satisfies ArgsDef;
 
 export type CliArguments = ParsedArgs<typeof cliArguments>;
 
-/** Maps parsed Citty arguments to the shared project configuration contract. */
-export function createProjectConfigFromArgs(args: CliArguments): ProjectConfigInput | undefined {
-  if (args.name === undefined) {
-    return undefined;
-  }
+export type PartialProjectConfigInput = Omit<ProjectConfigInput, "project"> & {
+  project: Partial<ProjectConfigInput["project"]>;
+};
 
+/** Maps supplied Citty arguments without applying defaults or discarding partial input. */
+export function createProjectConfigFromArgs(args: CliArguments): PartialProjectConfigInput {
   const ecosystemPackages = args["ecosystem-packages"]
     ?.split(",")
     .map((name) => name.trim())
