@@ -1,17 +1,9 @@
 export const config = {
   errors: {
-    invalidJson: "The configuration file contains invalid JSON.",
-    invalidShape: (details: string) =>
-      `The configuration does not match the supported format: ${details}.`,
-    invalidShapeFallback: "The configuration does not match the supported format.",
-    invalidPath: "Provide a path to a JSON configuration file.",
-    fileNotFound: (path: string) => `The configuration file "${path}" could not be found.`,
-    fileReadFailed: (path: string) => `The configuration file "${path}" could not be read.`,
     unknownOption: "The configuration contains an unsupported option.",
     missingProject: "Project configuration is required.",
     missingPackageName: "A package name is required.",
     invalidPackageName: "Enter a valid npm package name.",
-    missingDescription: "A package description is required.",
     invalidDestination: "Enter a valid destination path.",
     unsupportedProjectType: "Only package projects are supported.",
     unsupportedRuntime: "The selected runtime is not supported.",

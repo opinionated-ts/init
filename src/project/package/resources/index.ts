@@ -215,8 +215,7 @@ function createReadme(config: ProjectConfig): string {
   const readme = [
     `# ${config.project.name}`,
     "",
-    config.project.description,
-    "",
+    ...(config.project.description ? [config.project.description, ""] : []),
     "## Installation",
     "",
     "```sh",

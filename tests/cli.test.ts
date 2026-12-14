@@ -1,7 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const clack = vi.hoisted(() => ({
   intro: vi.fn(),
@@ -26,9 +23,8 @@ vi.mock("@/index", () => ({ createProject }));
 
 import { cliCommand, executeCliArguments, getCliUsage } from "@/cli";
 import { cliVersion } from "@/cli/version";
+import { normalizeProjectConfig } from "@/config";
 import { messages } from "@/i18n";
-
-let testRoot = "";
 
 const generatedProject = {
   destination: "./generated-package",
@@ -38,14 +34,6 @@ const generatedProject = {
   commit: "1234567890abcdef",
   tag: "v0.0.0",
 };
-
-beforeAll(async () => {
-  testRoot = await mkdtemp(join(tmpdir(), "opinionated-ts-cli-"));
-});
-
-afterAll(async () => {
-  await rm(testRoot, { recursive: true, force: true });
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -60,68 +48,89 @@ afterEach(() => {
   process.exitCode = 0;
 });
 
-async function writeConfig(name: string, value: unknown): Promise<string> {
-  const path = join(testRoot, name);
-  await writeFile(path, JSON.stringify(value), "utf8");
-  return path;
-}
-
 describe("Citty CLI command", () => {
-  it("declares version metadata and describes the JSON configuration option", async () => {
+  it("declares version metadata and exposes the supported configuration arguments", async () => {
     const usage = await getCliUsage();
 
     expect(cliCommand.meta).toMatchObject({
       name: "init",
       version: cliVersion,
     });
-    expect(usage).toContain("--config");
-    expect(usage).toContain(messages.cli.help.options.config);
+    expect(usage).toContain("--project-type");
+    expect(usage).toContain("--name");
+    expect(usage).toContain("--description");
+    expect(usage).toContain("--license");
+    expect(usage).toContain("--runtime-version");
+    expect(usage).toContain("--package-manager-version");
+    expect(usage).toContain("--no-type-check");
+    expect(usage).toContain("--no-github-release");
+    expect(usage).toContain("--ecosystem-packages");
+    expect(usage).not.toContain("--config");
   });
 
-  it("loads JSON configuration without prompts and prints the install command", async () => {
-    const path = await writeConfig("valid.json", {
-      project: {
-        type: "package",
-        name: "json-package",
-        description: "Created without prompts.",
-      },
-      runtime: { name: "node", version: "27.1.0" },
-      packageManager: { name: "bun", version: "1.5.0" },
-      features: {
-        cspell: false,
-        release: {
-          github: false,
-          npm: false,
-        },
-      },
-    });
-
-    await executeCliArguments(["--config", path]);
+  it("maps every supported CLI option into the shared configuration contract", async () => {
+    await executeCliArguments([
+      "--project-type",
+      "package",
+      "--name",
+      "cli-package",
+      "--description",
+      "Configured through CLI arguments.",
+      "--destination",
+      "./output",
+      "--license",
+      "Apache-2.0",
+      "--runtime",
+      "node",
+      "--runtime-version",
+      "27.0.0",
+      "--package-manager",
+      "bun",
+      "--package-manager-version",
+      "1.5.0",
+      "--formatter",
+      "oxfmt",
+      "--linter",
+      "oxlint",
+      "--test-runner",
+      "vitest",
+      "--no-type-check",
+      "--cspell",
+      "--no-commitlint",
+      "--lefthook",
+      "--no-github-release",
+      "--npm-publish",
+      "--pre-push",
+      "coverage",
+      "--ecosystem-packages",
+      "@opinionated-ts/result",
+    ]);
 
     expect(createProject).toHaveBeenCalledWith(
       expect.objectContaining({
         project: {
           type: "package",
-          name: "json-package",
-          description: "Created without prompts.",
-          destination: ".",
-          license: "none",
+          name: "cli-package",
+          description: "Configured through CLI arguments.",
+          destination: "./output",
+          license: "Apache-2.0",
         },
-        runtime: {
-          name: "node",
-          version: "27.1.0",
+        runtime: { name: "node", version: "27.0.0" },
+        packageManager: { name: "bun", version: "1.5.0" },
+        tools: {
+          formatter: "oxfmt",
+          linter: "oxlint",
+          testRunner: "vitest",
         },
-        packageManager: {
-          name: "bun",
-          version: "1.5.0",
+        features: {
+          typeCheck: false,
+          cspell: true,
+          commitlint: false,
+          lefthook: true,
+          release: { github: false, npm: true },
         },
-        features: expect.objectContaining({
-          cspell: false,
-          release: {
-            github: false,
-            npm: false,
-          },
-        }),
+        validation: { prePush: "coverage" },
+        ecosystemPackages: ["@opinionated-ts/result"],
       }),
     );
     expect(clack.select).not.toHaveBeenCalled();
@@ -137,40 +146,15 @@ describe("Citty CLI command", () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it("reports missing JSON files without starting the wizard", async () => {
-    await executeCliArguments(["--config", join(testRoot, "missing.json")]);
+  it("allows description to be omitted and applies the default license", async () => {
+    await executeCliArguments(["--name", "minimal-cli-package"]);
 
-    expect(createProject).not.toHaveBeenCalled();
-    expect(clack.select).not.toHaveBeenCalled();
-    expect(clack.log.error).toHaveBeenCalledWith(expect.stringContaining("missing.json"));
-    expect(process.exitCode).toBe(1);
-  });
+    const input = createProject.mock.calls[0]?.[0];
+    const config = normalizeProjectConfig(input);
 
-  it("reports malformed JSON without calling the creation API", async () => {
-    const path = join(testRoot, "malformed.json");
-    await writeFile(path, "{", "utf8");
-
-    await executeCliArguments(["--config", path]);
-
-    expect(createProject).not.toHaveBeenCalled();
-    expect(clack.log.error).toHaveBeenCalledWith(messages.config.errors.invalidJson);
-    expect(process.exitCode).toBe(1);
-  });
-
-  it("reports configuration schema issues without starting the wizard", async () => {
-    const path = await writeConfig("invalid-shape.json", {
-      project: {
-        type: "package",
-        name: "Invalid Name",
-        description: "Invalid package name.",
-      },
-    });
-
-    await executeCliArguments(["--config", path]);
-
-    expect(createProject).not.toHaveBeenCalled();
-    expect(clack.log.error).toHaveBeenCalledWith(expect.stringContaining("project.name"));
-    expect(process.exitCode).toBe(1);
+    expect(config.project.description).toBeUndefined();
+    expect(config.project.license).toBe("none");
+    expect(config.project.name).toBe("minimal-cli-package");
   });
 
   it.each(["web", "desktop"] as const)(
@@ -194,7 +178,7 @@ describe("Citty CLI command", () => {
     },
   );
 
-  it("creates package projects from the interactive wizard using recommended defaults", async () => {
+  it("creates package projects from the interactive wizard using the current defaults", async () => {
     clack.select
       .mockResolvedValueOnce("package")
       .mockResolvedValueOnce("node")
@@ -253,15 +237,7 @@ describe("Citty CLI command", () => {
       error: new Error("The destination is not empty."),
     });
 
-    const path = await writeConfig("api-failure.json", {
-      project: {
-        type: "package",
-        name: "api-failure",
-        description: "A generated package.",
-      },
-    });
-
-    await executeCliArguments(["--config", path]);
+    await executeCliArguments(["--name", "api-failure"]);
 
     expect(clack.log.error).toHaveBeenCalledWith("The destination is not empty.");
     expect(clack.log.success).not.toHaveBeenCalled();

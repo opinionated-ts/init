@@ -9,7 +9,7 @@ trigger: "Relevant when changing package metadata, package entry points, exports
 - Add only behavior and files specific to package projects.
 - Reuse shared runtimes, validation, and files from the parent `project/` modules.
 - Add package metadata, entry points, exports, tsdown configuration, and package-specific resources here.
-- Require package name and description; set files to dist, docs, README.md, and LICENSE.
+- Require package name; preserve an optional description in package metadata and README when supplied. Default license to none; include license metadata and a LICENSE file only when a license is selected.
 - Generate build, dev, and start scripts alongside package-specific metadata.
 - Add release resources only when release.github or release.npm is enabled; GitHub Releases are enabled by default and npm publishing is disabled by default for both runtimes.
 - Include the Semantic Release core and each destination plugin only when required by the selected release features; omit all release resources and dependencies when both targets are disabled.

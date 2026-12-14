@@ -6,7 +6,7 @@ trigger: "Relevant when changing command parsing, interactive prompts, CLI outpu
 
 # Responsibilities
 
-- Parse CLI arguments and select interactive or JSON-configured creation.
+- Parse Citty arguments and route complete CLI configurations or missing values to the interactive wizard.
 - Use Citty for command definitions, argument parsing, command routing, help, and version handling.
 - Read the CLI version from `version.ts`; Semantic Release updates this module through the release script before building.
 - Use Clack for interactive prompts and terminal feedback; keep parsing separate from terminal interaction.
@@ -18,16 +18,17 @@ trigger: "Relevant when changing command parsing, interactive prompts, CLI outpu
 
 - Offer `package`, `web`, and `desktop` in the project-type prompt.
 - Implement only `package` in version 1; selecting `web` or `desktop` displays a localized not-yet-available message and stops.
-- Ask for runtime, required package name and description, license, recommended tools, and optional ecosystem libraries only for `package`.
+- Collect only values and customization choices that are not supplied through CLI arguments; description and license remain CLI-configurable and are not wizard prompts.
 - Default the runtime selection to Bun; Node.js uses pnpm as its default package manager.
 - Offer MIT, Apache-2.0, or no license, with no license as the default.
 - Preselect recommended options; Enter accepts the current selection.
 - Recommend GitHub Releases as enabled and npm publishing as disabled for both runtimes.
-- Keep exact runtime/package-manager version overrides and advanced feature combinations in JSON configuration; JSON exposes every supported feature toggle.
+- Expose supported runtime and package-manager versions, tools, features, validation settings, license, description, and ecosystem packages through Citty arguments.
 - Do not install generated project dependencies; display the relevant install command after creation.
 
-# Configuration mode
+# Configuration mapping
 
-- `--config <path>` selects non-interactive creation.
-- Delegate file loading, schema validation, and defaults to `config/`.
-- Report validation and generation failures without duplicating their underlying logic.
+- Map Citty arguments into the shared configuration contract in `arguments.ts`.
+- Use comma-separated values for `--ecosystem-packages`.
+- Let `config/` own schema validation and default normalization; do not duplicate them in the CLI.
+- Do not support configuration-file loading.
