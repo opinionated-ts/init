@@ -7,51 +7,53 @@ import type {
 
 import type { ProjectToolchain } from "./types";
 
+function createOxFormatterConfig(): ProjectFileResource {
+  return {
+    path: "oxfmt.config.ts",
+    content: `export default {
+  ignorePatterns: ["dist/**", "coverage/**"],
+};
+`,
+  };
+}
+
+function createOxlintConfig(toolchain: ProjectToolchain): ProjectFileResource {
+  const options = toolchain.toolOptions.oxlint;
+
+  return {
+    path: "oxlint.config.ts",
+    content: `export default {
+  ignorePatterns: ["dist/**", "coverage/**"],
+  options: {
+    typeAware: ${options?.typeAware ?? false},
+    typeCheck: ${options?.typeCheck ?? false},
+  },
+};
+`,
+  };
+}
+
 export function createToolchainResources(
   config: ProjectConfig,
   toolchain: ProjectToolchain,
 ): ProjectResourceSet {
-  const files: ProjectFileResource[] = [];
+  const files: ProjectFileResource[] = [createOxFormatterConfig(), createOxlintConfig(toolchain)];
   const devDependencies: ProjectDependencyResource[] = [];
 
-  if (config.tools.formatter === "oxfmt") {
-    files.push({
-      path: "oxfmt.config.ts",
-      content: `import { defineConfig } from "oxfmt";
-
-export default defineConfig({
-  ignorePatterns: ["dist/**", "coverage/**"],
-});
-`,
-    });
+  if (config.runtime.name === "node" && config.tools.formatter === "oxfmt") {
     devDependencies.push({
       name: "oxfmt",
       version: "^0.72.0",
     });
   }
 
-  if (config.tools.linter === "oxlint") {
-    const options = toolchain.toolOptions.oxlint;
-
-    files.push({
-      path: "oxlint.config.ts",
-      content: `import { defineConfig } from "oxlint";
-
-export default defineConfig({
-  ignorePatterns: ["dist/**", "coverage/**"],
-  options: {
-    typeAware: ${options?.typeAware ?? false},
-    typeCheck: ${options?.typeCheck ?? false},
-  },
-});
-`,
-    });
+  if (config.runtime.name === "node" && config.tools.linter === "oxlint") {
     devDependencies.push({
       name: "oxlint",
       version: "^1.87.0",
     });
 
-    if (options?.typeAware) {
+    if (toolchain.toolOptions.oxlint?.typeAware) {
       devDependencies.push({
         name: "oxlint-tsgolint",
         version: "^7.0.2003",

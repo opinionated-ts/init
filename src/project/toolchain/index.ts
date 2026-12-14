@@ -65,7 +65,8 @@ export function resolveProjectToolchain(config: ProjectConfig): ProjectToolchain
   const packageManager = resolvePackageManager(config);
   const commands = resolveToolchainCommands(config, packageManager);
   const typeCheckEnabled = config.features.typeCheck;
-  const typeCheckProvidedByLinter = typeCheckEnabled && config.tools.linter === "oxlint";
+  const typeCheckProvidedByLinter =
+    typeCheckEnabled && config.runtime.name === "node" && config.tools.linter === "oxlint";
 
   return {
     runtime,
@@ -83,7 +84,7 @@ export function resolveProjectToolchain(config: ProjectConfig): ProjectToolchain
       },
     },
     toolOptions:
-      config.tools.linter === "oxlint"
+      config.runtime.name === "node" && config.tools.linter === "oxlint"
         ? {
             oxlint: {
               typeAware: typeCheckEnabled,

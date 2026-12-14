@@ -177,7 +177,7 @@ describe("resolveProjectToolchain", () => {
     expect(toolchain.packageManager.manifestValue).toBe("bun@1.5.0");
   });
 
-  it("supports mixed tools when Bun is the selected runtime", () => {
+  it("keeps Bun native commands when OX-compatible tools are selected", () => {
     const toolchain = resolveProjectToolchain(
       createConfig({
         tools: {
@@ -189,14 +189,20 @@ describe("resolveProjectToolchain", () => {
     );
 
     expect(toolchain.commands).toMatchObject({
-      formatFix: "oxfmt --write",
-      formatCheck: "oxfmt --check",
-      linterFix: "oxlint --fix",
-      linterCheck: "oxlint",
+      formatFix: "bun fmt --no-script",
+      formatCheck: "bun fmt --no-script --check",
+      linterFix: "bun lint --no-script --fix",
+      linterCheck: "bun lint --no-script",
       tests: "vitest run",
       testsWatch: "vitest",
       coverage: "vitest run --coverage",
+      typeCheck: "bun check --no-script",
     });
+    expect(toolchain.capabilities.typeCheck).toEqual({
+      enabled: true,
+      provider: "standalone",
+    });
+    expect(toolchain.toolOptions.oxlint).toBeUndefined();
   });
 
   it("allows Bun tools with Node.js when Bun is selected as the package manager", () => {

@@ -41,12 +41,16 @@ export function resolveToolchainCommands(
   config: ProjectConfig,
   packageManager: ResolvedPackageManager,
 ): ToolchainCommands {
-  const formatter = formatterCommands[config.tools.formatter];
-  const linter = linterCommands[config.tools.linter];
+  const formatter =
+    config.runtime.name === "bun"
+      ? formatterCommands.bun
+      : formatterCommands[config.tools.formatter];
+  const linter =
+    config.runtime.name === "bun" ? linterCommands.bun : linterCommands[config.tools.linter];
   const testRunner = testRunnerCommands[config.tools.testRunner];
 
   const typeCheck =
-    config.features.typeCheck && config.tools.linter !== "oxlint"
+    config.features.typeCheck && (config.runtime.name === "bun" || config.tools.linter !== "oxlint")
       ? "bun check --no-script"
       : undefined;
 
