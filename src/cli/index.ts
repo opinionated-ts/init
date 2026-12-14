@@ -1,10 +1,10 @@
 import * as p from "@clack/prompts";
 import { defineCommand, runMain, runCommand, renderUsage } from "citty";
 
-import { loadProjectConfig, ProjectConfigFileError } from "@/config";
 import { messages } from "@/i18n";
 import { createProject } from "@/index";
 
+import { cliArguments, createProjectConfigFromArgs } from "./arguments";
 import { cliVersion } from "./version";
 import { promptForProjectConfig } from "./wizard";
 
@@ -14,30 +14,11 @@ export const cliCommand = defineCommand({
     version: cliVersion,
     description: messages.cli.help.description,
   },
-  args: {
-    config: {
-      type: "string",
-      alias: "c",
-      valueHint: "<path>",
-      description: messages.cli.help.options.config,
-    },
-  },
+  args: cliArguments,
   async run({ args }) {
-    let config;
+    let config = createProjectConfigFromArgs(args);
 
-    if (args.config !== undefined) {
-      try {
-        config = await loadProjectConfig(args.config);
-      } catch (cause) {
-        p.log.error(
-          cause instanceof ProjectConfigFileError
-            ? cause.message
-            : messages.cli.errors.creationFailed,
-        );
-        process.exitCode = 1;
-        return;
-      }
-    } else {
+    if (config === undefined) {
       const wizard = await promptForProjectConfig();
 
       if (wizard.status === "cancelled") {

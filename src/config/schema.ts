@@ -5,15 +5,20 @@ import { ecosystemPackageNames, isEcosystemPackageCompatible } from "@/ecosystem
 const exactVersionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const packageNamePattern = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
-const projectTypes = ["package", "web", "desktop"] as const;
+export const projectTypes = ["package", "web", "desktop"] as const;
 
-const runtimeNames = ["bun", "node"] as const;
-const packageManagerNames = ["bun", "pnpm"] as const;
+export const runtimeNames = ["bun", "node"] as const;
+export const packageManagerNames = ["bun", "pnpm"] as const;
+export const formatterNames = ["bun", "oxfmt"] as const;
+export const linterNames = ["bun", "oxlint"] as const;
+export const testRunnerNames = ["bun", "vitest"] as const;
+export const licenseNames = ["MIT", "Apache-2.0", "none"] as const;
+export const prePushOptions = ["tests", "coverage"] as const;
 
 const runtimeNameSchema = z.enum(runtimeNames);
 const packageManagerNameSchema = z.enum(packageManagerNames);
 const exactVersionSchema = z.string().regex(exactVersionPattern);
-const licenseSchema = z.enum(["MIT", "Apache-2.0", "none"]);
+const licenseSchema = z.enum(licenseNames);
 
 const runtimeVersions = {
   bun: "1.4.4",
@@ -55,7 +60,7 @@ const projectSchema = z
   .object({
     type: z.enum(projectTypes).default("package"),
     name: z.string().trim().min(1).max(214).regex(packageNamePattern),
-    description: z.string().trim().min(1),
+    description: z.string().trim().min(1).optional(),
     destination: z.string().trim().min(1).default("."),
     license: licenseSchema.default("none"),
   })

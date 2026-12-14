@@ -48,6 +48,13 @@ describe("projectConfigSchema", () => {
     });
   });
 
+  it("allows project description to be omitted", () => {
+    const config = normalizeProjectConfig({ project: { name: "undocumented-package" } });
+
+    expect(config.project.description).toBeUndefined();
+    expect(config.project.license).toBe("none");
+  });
+
   it("applies Node.js defaults without coupling the package manager to the runtime", () => {
     const config = normalizeProjectConfig({
       project,

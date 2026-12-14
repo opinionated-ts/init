@@ -49,7 +49,7 @@ export interface ProjectPermissionResource extends ConditionalResource {
 export interface ProjectPackageManifest {
   name: string;
   version: string;
-  description: string;
+  description?: string;
   type: "module";
   main: string;
   module: string;

@@ -63,6 +63,16 @@ describe("createPackageResources", () => {
     expect(resources.manifest).not.toHaveProperty("license");
   });
 
+  it("omits optional description text from generated metadata and README", () => {
+    const config = createConfig({ project: { name: "undocumented-package" } });
+    const resources = createPackageResources(config, resolveProjectToolchain(config));
+    const readme = fileContent(resources, "README.md") ?? "";
+
+    expect(resources.manifest?.description).toBeUndefined();
+    expect(readme).toContain("# undocumented-package\n\n## Installation");
+    expect(readme).not.toContain("undefined");
+  });
+
   it("sets the selected license metadata and generates the matching license file", () => {
     const mitConfig = createConfig({ project: { ...project, license: "MIT" } });
     const apacheConfig = createConfig({ project: { ...project, license: "Apache-2.0" } });

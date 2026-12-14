@@ -64,7 +64,10 @@ describe("published package", () => {
       windowsHide: true,
     });
 
-    expect(help.stdout).toContain("--config");
+    expect(help.stdout).toContain("--name");
+    expect(help.stdout).toContain("--description");
+    expect(help.stdout).toContain("--license");
+    expect(help.stdout).not.toContain("--config");
     expect(version.stdout).toContain(cliVersion);
   });
 
