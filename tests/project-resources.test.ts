@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { ProjectResourceSet } from "@/project/resources";
@@ -57,6 +61,14 @@ function dependencyNames(resources: ProjectResourceSet): string[] {
   return (resources.devDependencies ?? []).map(({ name }) => name);
 }
 
+const supportsBunOxConfigCompatibility = (() => {
+  const [major = 0, minor = 0, patch = 0] = (process.versions.bun ?? "0.0.0")
+    .split(".")
+    .map(Number);
+
+  return major > 1 || (major === 1 && (minor > 4 || (minor === 4 && patch >= 4)));
+})();
+
 describe("createToolchainResources", () => {
   it("generates minimal Node tool configurations and their dependencies", () => {
     const config = createConfig({ runtime: { name: "node" } });
@@ -88,19 +100,24 @@ describe("createToolchainResources", () => {
     ).toBe(true);
   });
 
-  it("does not create configuration files for Bun-native tools", () => {
+  it("generates shared Ox configuration for Bun-native tools without adding Ox dependencies", () => {
     const config = createConfig();
     const resources = createToolchainResources(config, resolveProjectToolchain(config));
 
-    expect(resources.files).toEqual([]);
-    expect(resources.devDependencies).toEqual([]);
+    expect(resources.files?.map(({ path }) => path)).toEqual([
+      "oxfmt.config.ts",
+      "oxlint.config.ts",
+    ]);
+    expect(fileContent(resources, "oxfmt.config.ts")).toContain("export default");
+    expect(fileContent(resources, "oxlint.config.ts")).toContain("export default");
+    expect(dependencyNames(resources)).toEqual([]);
   });
 
-  it("generates only selected tool configurations for mixed toolchains", () => {
+  it("reuses shared Ox configurations for mixed Bun toolchains without adding Ox dependencies", () => {
     const config = createConfig({
       tools: {
         formatter: "oxfmt",
-        linter: "bun",
+        linter: "oxlint",
         testRunner: "vitest",
       },
     });
@@ -108,9 +125,10 @@ describe("createToolchainResources", () => {
 
     expect(resources.files?.map(({ path }) => path)).toEqual([
       "oxfmt.config.ts",
+      "oxlint.config.ts",
       "vitest.config.ts",
     ]);
-    expect(dependencyNames(resources)).toEqual(["oxfmt", "vitest", "@vitest/coverage-istanbul"]);
+    expect(dependencyNames(resources)).toEqual(["vitest", "@vitest/coverage-istanbul"]);
   });
 
   it("uses Istanbul coverage for Vitest on Bun", () => {
@@ -127,6 +145,39 @@ describe("createToolchainResources", () => {
     expect(dependencyNames(resources)).toContain("@vitest/coverage-istanbul");
     expect(dependencyNames(resources)).not.toContain("@vitest/coverage-v8");
   });
+
+  it.skipIf(!supportsBunOxConfigCompatibility)(
+    "runs the shared generated Ox configs with Bun 1.4.4 or newer",
+    () => {
+      const config = createConfig();
+      const resources = createToolchainResources(config, resolveProjectToolchain(config));
+      const directory = mkdtempSync(join(tmpdir(), "init-bun-ox-config-"));
+
+      try {
+        writeFileSync(join(directory, "package.json"), '{\n  "type": "module"\n}\n');
+        mkdirSync(join(directory, "src"));
+        writeFileSync(join(directory, "src", "index.ts"), "export const value = 1;\n");
+
+        for (const file of resources.files ?? []) {
+          writeFileSync(join(directory, file.path), file.content);
+        }
+
+        const formatter = spawnSync(process.execPath, ["fmt", "--no-script", "--check", "."], {
+          cwd: directory,
+          encoding: "utf8",
+        });
+        const linter = spawnSync(process.execPath, ["lint", "--no-script", "."], {
+          cwd: directory,
+          encoding: "utf8",
+        });
+
+        expect(formatter.status, formatter.stdout + formatter.stderr).toBe(0);
+        expect(linter.status, linter.stdout + linter.stderr).toBe(0);
+      } finally {
+        rmSync(directory, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("omits the Oxlint type-check dependency and options when type checking is disabled", () => {
     const config = createConfig({
