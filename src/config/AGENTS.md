@@ -17,6 +17,7 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Recognize `package`, `web`, and `desktop` as project types.
 - `package` creates reusable packages and libraries; `web` is a Preact scaffold; `desktop` combines Preact and Electron.
 - Implement `package` only in version 1; return an actionable not-yet-available error for `web` and `desktop` before generation.
+- Keep `supportedProjectTypes` limited to types with working generators; use it for wizard options while `projectTypes` retains recognized CLI/schema values.
 
 # Version 1 options
 

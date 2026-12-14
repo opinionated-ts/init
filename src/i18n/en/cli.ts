@@ -5,48 +5,70 @@ export const cli = {
   },
   prompts: {
     projectType: {
-      message: "What kind of project do you want to create?",
+      message: "Step 1 of 4 — What kind of project do you want to create?",
       options: {
         package: {
           label: "Package",
           hint: "Reusable packages and libraries.",
         },
-        web: {
-          label: "Web",
-          hint: "A Preact web scaffold.",
-        },
-        desktop: {
-          label: "Desktop",
-          hint: "A Preact application with Electron.",
-        },
       },
     },
+    packageName: {
+      message: "Step 2 of 4 — What is the package name?",
+      placeholder: "my-package",
+      required: "A package name is required.",
+    },
     runtime: {
-      message: "Which runtime should the project use?",
+      message: "Step 3 of 4 — Which runtime should the project use?",
       options: {
         bun: "Bun",
         node: "Node.js",
       },
     },
-    packageName: {
-      message: "What is the package name?",
-      placeholder: "my-package",
-      required: "A package name is required.",
+    defaults: {
+      title: (runtime: string) => `Recommended defaults for ${runtime}`,
+      packageManager: "Package manager",
+      formatter: "Formatter",
+      linter: "Linter",
+      typeCheck: "Type checking",
+      testRunner: "Test runner",
+      enabled: "enabled",
+      disabled: "disabled",
     },
-    packageDescription: {
-      message: "How would you describe the package?",
-      placeholder: "A short description of the package",
-      required: "A package description is required.",
-    },
-    license: {
-      message: "Which license should the package use?",
+    customization: {
+      message:
+        "Step 4 of 4 — Which settings would you like to customize? Leave empty to use all defaults.",
       options: {
-        mit: "MIT",
-        apache: "Apache License 2.0",
-        none: "No license",
+        packageManager: {
+          label: "Package manager",
+          hint: "Choose Bun or pnpm.",
+        },
+        formatter: {
+          label: "Formatter",
+          hint: "Choose the formatter for generated files.",
+        },
+        linter: {
+          label: "Linter",
+          hint: "Choose the linter for source files.",
+        },
+        typeCheck: {
+          label: "Type checking",
+          hint: "Enable or disable the type-check script.",
+        },
+        testRunner: {
+          label: "Test runner",
+          hint: "Choose the test runner for the project.",
+        },
       },
     },
     tools: {
+      packageManager: {
+        message: "Which package manager should the project use?",
+        options: {
+          bun: "Bun",
+          pnpm: "pnpm",
+        },
+      },
       formatter: {
         message: "Which formatter should the project use?",
         options: {
@@ -60,6 +82,9 @@ export const cli = {
           bun: "Bun",
           oxlint: "Oxlint",
         },
+      },
+      typeCheck: {
+        message: "Enable type checking for this project?",
       },
       testRunner: {
         message: "Which test runner should the project use?",
