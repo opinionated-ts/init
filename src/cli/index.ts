@@ -8,6 +8,7 @@ import { createProject } from "@/index";
 
 import { cliArguments, createProjectConfigFromArgs } from "./arguments";
 import { cliVersion } from "./version";
+import { promptForProjectConfig } from "./wizard";
 
 export const cliCommand = defineCommand({
   meta: {
@@ -17,7 +18,7 @@ export const cliCommand = defineCommand({
   },
   args: cliArguments,
   async run({ args, data }) {
-    const config = createProjectConfigFromArgs(args);
+    let config = createProjectConfigFromArgs(args);
 
     if (config.project.name === undefined) {
       if (args.interactive === false || !(data?.isInteractive ?? hasInteractiveTerminal())) {
@@ -27,21 +28,14 @@ export const cliCommand = defineCommand({
       }
 
       p.intro(messages.cli.welcome.title);
-      const name = await p.text({
-        message: messages.cli.prompts.packageName.message,
-        placeholder: messages.cli.prompts.packageName.placeholder,
-        validate: (value) =>
-          !value || value.trim().length === 0
-            ? messages.cli.prompts.packageName.required
-            : undefined,
-      });
+      p.note(messages.cli.welcome.message);
+      const wizard = await promptForProjectConfig(config);
 
-      if (p.isCancel(name)) {
-        p.cancel(messages.common.status.cancelled);
+      if (wizard.status === "cancelled") {
         return;
       }
 
-      config.project.name = name;
+      config = wizard.config;
     }
 
     const result = await createProject(config as ProjectConfigInput);

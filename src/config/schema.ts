@@ -6,6 +6,7 @@ const exactVersionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-
 const packageNamePattern = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
 export const projectTypes = ["package", "web", "desktop"] as const;
+export const supportedProjectTypes = ["package"] as const;
 
 export const runtimeNames = ["bun", "node"] as const;
 export const packageManagerNames = ["bun", "pnpm"] as const;

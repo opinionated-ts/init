@@ -36,8 +36,9 @@ describe("English message catalog", () => {
       "cli.prompts.projectType.message",
       "cli.prompts.runtime.message",
       "cli.prompts.packageName.message",
-      "cli.prompts.packageDescription.message",
-      "cli.prompts.license.message",
+      "cli.prompts.defaults.packageManager",
+      "cli.prompts.customization.message",
+      "cli.prompts.tools.packageManager.message",
       "cli.prompts.tools.formatter.message",
       "cli.prompts.tools.linter.message",
       "cli.prompts.tools.testRunner.message",
@@ -66,10 +67,8 @@ describe("English message catalog", () => {
     expect(messages.cli.welcome.title).toBe("Create a new Opinionated TS project");
     expect(messages.cli.prompts.projectType.options).toMatchObject({
       package: { label: "Package" },
-      web: { label: "Web" },
-      desktop: { label: "Desktop" },
     });
-    expect(messages.cli.prompts.license.options.none).toBe("No license");
+    expect(messages.cli.help.options.license).toContain("defaults to none");
     expect(messages.ecosystem.result.label).toBe("Typed Result handling");
   });
 
