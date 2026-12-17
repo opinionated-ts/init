@@ -16,17 +16,17 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 
 - Recognize `package`, `web`, and `desktop` as project types.
 - `package` creates reusable packages and libraries; `web` is a Preact scaffold; `desktop` combines Preact and Electron.
-- Implement `package` only in version 1; return an actionable not-yet-available error for `web` and `desktop` before generation.
+- Implement `package` and `web`; return an actionable not-yet-available error for `desktop` before generation.
 - Keep `supportedProjectTypes` limited to types with working generators; use it for wizard options while `projectTypes` retains recognized CLI/schema values.
 
 # Version 1 options
 
-- Support package projects with Bun or Node.js; Bun is the recommended wizard default.
+- Support package and web projects with Bun or Node.js; Bun is the recommended runtime default.
 - Treat runtime and package manager as independent configuration options; validate their compatibility.
-- Default Bun projects to Bun as package manager and Node.js projects to pnpm.
+- Recommend Bun as package manager for both runtimes; keep pnpm independently selectable.
 - Keep exact runtime and package-manager versions configurable through CLI arguments and the programmatic API; write them to engines and packageManager in generated package.json.
-- Require package name; allow an optional description and support MIT, Apache-2.0, or no license. Default license to none.
-- Treat project.destination as the existing parent directory; generation creates a package-name directory inside it.
+- Require a project name; allow an optional description and support MIT, Apache-2.0, or no license. Default license to none.
+- Treat project.destination as the existing parent directory; generation creates a project-name directory inside it.
 - Allow formatter, linter, and test runner overrides independently.
 - Make every supported option configurable through CLI arguments and the programmatic API, including combinations omitted from the wizard.
 - Enable CSpell, Commitlint, and Lefthook by default with independent opt-outs.

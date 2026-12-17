@@ -16,10 +16,10 @@ trigger: "Relevant to product scope, supported project types, generated-project 
 - `web`: a Preact web scaffold.
 - `desktop`: a Preact application with Electron.
 
-# Version 1
+# Supported generation
 
-- Implement generation for `package` only.
-- Offer only implemented project types in the wizard. Version 1 offers `package`; the CLI still recognizes `web` and `desktop` so it can return an explicit unavailable error for them.
+- Implement `package` and `web`; keep `desktop` recognized but unavailable with an actionable error.
+- Offer only implemented project types in the wizard.
 - Compose output from selected files and fragments; never copy complete template repositories.
 
 # Generated examples

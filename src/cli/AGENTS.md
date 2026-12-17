@@ -28,7 +28,7 @@ trigger: "Relevant when changing command parsing, interactive prompts, CLI outpu
 - Do not ask for description or license. Preserve CLI values; omitted description stays absent and license defaults to none.
 - Display package-manager, formatter, linter, type-check, and test-runner defaults from normalized schema output.
 - Start the customization multi-select empty. Prompt only for selected settings and do not repeat values already supplied through CLI arguments.
-- Keep the ecosystem-package picker as the final prompt, after all customization follow-ups; preserve runtime compatibility filtering and preselect recommended packages.
+- Keep the optional Opinionated TS package picker as the final prompt, after all customization follow-ups; preserve runtime compatibility filtering and preselect recommended packages.
 - Do not add a review or confirmation step.
 
 # Configuration mapping

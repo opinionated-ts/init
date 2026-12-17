@@ -6,8 +6,10 @@ The generator creates one example for every supported project type and runtime:
 
 - `bun-package/`
 - `node-package/`
+- `bun-web/`
+- `node-web/`
 
-Only `package` is currently implemented. When additional project types become supported, the same generator automatically adds their Bun and Node.js examples.
+The `package` and `web` project types share the runtime and validation foundation while contributing their own files and dependencies.
 
 Regenerate the snapshots from the repository root with:
 

@@ -1,8 +1,8 @@
 # Opinionated TS Init
 
-Generate a self-contained TypeScript package repository with the Opinionated TS development foundation.
+Generate self-contained TypeScript packages and Vite/Preact web applications with the Opinionated TS development foundation.
 
-The CLI supports Bun and Node.js projects, a reusable programmatic API, configurable tooling, and optional Opinionated TS packages. Version 1 generates package projects locally; it does not install dependencies or create remote repositories.
+The CLI supports Bun and Node.js runtimes, Bun or pnpm as package manager, a reusable programmatic API, configurable tooling, and optional Opinionated TS packages. It creates projects locally; it does not install dependencies or create remote repositories.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ bun x @opinionated-ts/init
 Create a project directly without prompts:
 
 ```sh
-bun x @opinionated-ts/init --name my-package --runtime bun --no-interactive
+bun x @opinionated-ts/init --project-type web --name my-web-app --runtime bun --no-interactive
 ```
 
 The project is created at `<destination>/<name>`. The default destination is the current directory.

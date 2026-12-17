@@ -11,7 +11,7 @@ trigger: "Relevant when changing generated-project composition, shared defaults,
 - Resolve runtime tools and exact runtime/package-manager versions in `toolchain/`.
 - Generate common scripts, hooks, and workflows in `validation/`.
 - Store cross-project generated files in `resources/shared/`.
-- Keep project-type-specific behavior under its own directory, such as `package/`.
+- Keep project-type-specific behavior under its own directory, such as `package/` or `web/`.
 
 # Composition
 

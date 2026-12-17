@@ -7,8 +7,9 @@ trigger: "Relevant when changing runtime defaults, tool support, compatibility, 
 # Runtime support
 
 - Keep Bun and Node.js implementations separate under `bun/` and `node/`.
-- Default Bun projects to Bun as runtime and package manager, with its formatter, linter, and test runner.
-- Default Node.js projects to Node.js with pnpm, Oxfmt, Oxlint, and Vitest.
+- Recommend Bun as package manager for both runtimes; keep pnpm independently selectable.
+- Default Bun runtime projects to Bun formatting, linting, and tests.
+- Default Node.js runtime projects to Oxfmt, Oxlint, and Vitest.
 - Resolve runtime and package manager independently from normalized configuration, validate supported combinations, and preserve the runtime-specific defaults.
 - Resolve exact runtime and package-manager versions from normalized configuration and write them to package.json engines and packageManager.
 - Resolve formatter, linter, and test runner independently; CLI configuration can select supported mixed combinations.
