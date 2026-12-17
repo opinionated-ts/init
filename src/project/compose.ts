@@ -38,6 +38,7 @@ export class ProjectCompositionError extends Error {
 
 const isFeatureEnabled = {
   [ProjectFeature.TypeCheck]: (config: ProjectConfig) => config.features.typeCheck,
+  [ProjectFeature.AgentGuidance]: (config: ProjectConfig) => config.features.agentGuidance,
   [ProjectFeature.CSpell]: (config: ProjectConfig) => config.features.cspell,
   [ProjectFeature.Commitlint]: (config: ProjectConfig) => config.features.commitlint,
   [ProjectFeature.Lefthook]: (config: ProjectConfig) => config.features.lefthook,

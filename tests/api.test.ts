@@ -196,7 +196,8 @@ describe("createProject", () => {
     });
 
     const generatedFiles = await readdir(destination);
-    expect(generatedFiles).not.toContain("AGENTS.md");
+    expect(generatedFiles).toContain("AGENTS.md");
+    expect(await readFile(join(destination, "AGENTS.md"), "utf8")).toContain("wouter-preact");
     expect(await readFile(join(destination, "src/App.tsx"), "utf8")).toContain(
       'from "wouter-preact"',
     );
@@ -212,6 +213,46 @@ describe("createProject", () => {
     expect(await readFile(join(destination, "public/_redirects"), "utf8")).toBe(
       "/* /index.html 200\n",
     );
+  });
+
+  it("omits generated AGENTS.md when agent guidance is disabled", async () => {
+    const name = "agent-guidance-disabled";
+    const destinationParent = join(testRoot, "agent-guidance-disabled");
+    const destination = join(destinationParent, name);
+    await mkdir(destinationParent);
+
+    const result = await createProject({
+      project: { type: "package", name, destination: destinationParent },
+      features: { agentGuidance: false },
+    });
+
+    expect(result.ok).toBe(true);
+
+    if (!result.ok) {
+      return;
+    }
+
+    expect(await readdir(destination)).not.toContain("AGENTS.md");
+  });
+
+  it("omits generated web AGENTS.md when agent guidance is disabled", async () => {
+    const name = "web-agent-guidance-disabled";
+    const destinationParent = join(testRoot, name);
+    const destination = join(destinationParent, name);
+    await mkdir(destinationParent);
+
+    const result = await createProject({
+      project: { type: "web", name, destination: destinationParent },
+      features: { agentGuidance: false },
+    });
+
+    expect(result.ok).toBe(true);
+
+    if (!result.ok) {
+      return;
+    }
+
+    expect(await readdir(destination)).not.toContain("AGENTS.md");
   });
 
   it("rejects the unavailable desktop project type before generation", async () => {

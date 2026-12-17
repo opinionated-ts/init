@@ -71,11 +71,11 @@ describe("resolveProjectToolchain", () => {
     expect(toolchain.commands).toEqual({
       formatFix: "bun fmt --no-script",
       formatCheck: "bun fmt --no-script --check",
-      linterFix: "bun lint --no-script --fix",
-      linterCheck: "bun lint --no-script",
-      tests: "bun test",
-      testsWatch: "bun test --watch",
-      coverage: "bun test --coverage",
+      linterFix: "bun lint --no-script --fix --format=agent",
+      linterCheck: "bun lint --no-script --format=agent",
+      tests: "bun test --reporter=dots",
+      testsWatch: "bun test --watch --reporter=dots",
+      coverage: "bun test --coverage --reporter=dots",
       audit: "bun audit",
       auditFix: "bun audit fix",
       typeCheck: "bun check --no-script",
@@ -116,12 +116,12 @@ describe("resolveProjectToolchain", () => {
     });
     expect(toolchain.commands).toEqual({
       formatFix: "oxfmt --write",
-      formatCheck: "oxfmt --check",
-      linterFix: "oxlint --fix",
-      linterCheck: "oxlint",
-      tests: "vitest run",
-      testsWatch: "vitest",
-      coverage: "vitest run --coverage",
+      formatCheck: "oxfmt --list-different",
+      linterFix: "oxlint --fix --format=agent",
+      linterCheck: "oxlint --format=agent",
+      tests: "vitest run --reporter=dot",
+      testsWatch: "vitest --reporter=dot",
+      coverage: "vitest run --coverage --reporter=dot",
       audit: "bun audit",
       auditFix: "bun audit fix",
     });
@@ -191,11 +191,11 @@ describe("resolveProjectToolchain", () => {
     expect(toolchain.commands).toMatchObject({
       formatFix: "bun fmt --no-script",
       formatCheck: "bun fmt --no-script --check",
-      linterFix: "bun lint --no-script --fix",
-      linterCheck: "bun lint --no-script",
-      tests: "vitest run",
-      testsWatch: "vitest",
-      coverage: "vitest run --coverage",
+      linterFix: "bun lint --no-script --fix --format=agent",
+      linterCheck: "bun lint --no-script --format=agent",
+      tests: "vitest run --reporter=dot",
+      testsWatch: "vitest --reporter=dot",
+      coverage: "vitest run --coverage --reporter=dot",
       typeCheck: "bun check --no-script",
     });
     expect(toolchain.capabilities.typeCheck).toEqual({
@@ -221,8 +221,8 @@ describe("resolveProjectToolchain", () => {
     expect(toolchain.runtime.name).toBe("node");
     expect(toolchain.packageManager.name).toBe("bun");
     expect(toolchain.commands.formatCheck).toBe("bun fmt --no-script --check");
-    expect(toolchain.commands.linterCheck).toBe("bun lint --no-script");
-    expect(toolchain.commands.tests).toBe("vitest run");
+    expect(toolchain.commands.linterCheck).toBe("bun lint --no-script --format=agent");
+    expect(toolchain.commands.tests).toBe("vitest run --reporter=dot");
     expect(toolchain.commands.typeCheck).toBe("bun check --no-script");
   });
 

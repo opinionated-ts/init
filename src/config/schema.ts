@@ -95,6 +95,7 @@ const toolsSchema = z
 const featuresSchema = z
   .object({
     typeCheck: z.boolean().optional(),
+    agentGuidance: z.boolean().optional(),
     cspell: z.boolean().optional(),
     commitlint: z.boolean().optional(),
     lefthook: z.boolean().optional(),
@@ -180,6 +181,7 @@ export const projectConfigSchema = z
       },
       features: {
         typeCheck: config.features?.typeCheck ?? true,
+        agentGuidance: config.features?.agentGuidance ?? true,
         cspell: config.features?.cspell ?? true,
         commitlint: config.features?.commitlint ?? true,
         lefthook: config.features?.lefthook ?? true,

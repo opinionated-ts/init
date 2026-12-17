@@ -83,6 +83,11 @@ export const cliArguments = {
     description: messages.cli.help.options.typeCheck,
     negativeDescription: messages.cli.help.options.noTypeCheck,
   },
+  "agent-guidance": {
+    type: "boolean",
+    description: messages.cli.help.options.agentGuidance,
+    negativeDescription: messages.cli.help.options.noAgentGuidance,
+  },
   cspell: {
     type: "boolean",
     description: messages.cli.help.options.cspell,
@@ -175,6 +180,7 @@ export function createProjectConfigFromArgs(args: CliArguments): PartialProjectC
     },
     features: {
       typeCheck: args["type-check"],
+      agentGuidance: args["agent-guidance"],
       cspell: args.cspell,
       commitlint: args.commitlint,
       lefthook: args.lefthook,

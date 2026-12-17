@@ -42,11 +42,11 @@ describe("createValidationScripts", () => {
     expect(scripts(resources)).toEqual({
       "format:fix": "bun fmt --no-script",
       "format:check": "bun fmt --no-script --check",
-      "linter:fix": "bun lint --no-script --fix",
-      "linter:check": "bun lint --no-script",
-      tests: "bun test",
-      "tests:watch": "bun test --watch",
-      coverage: "bun test --coverage",
+      "linter:fix": "bun lint --no-script --fix --format=agent",
+      "linter:check": "bun lint --no-script --format=agent",
+      tests: "bun test --reporter=dots",
+      "tests:watch": "bun test --watch --reporter=dots",
+      coverage: "bun test --coverage --reporter=dots",
       audit: "bun audit",
       "audit:fix": "bun audit fix",
       "cspell:check": "cspell lint .",
@@ -66,8 +66,8 @@ describe("createValidationScripts", () => {
     const resources = createValidationScripts(config, resolveProjectToolchain(config));
     const result = scripts(resources);
 
-    expect(result["format:check"]).toBe("oxfmt --check");
-    expect(result["linter:check"]).toBe("oxlint");
+    expect(result["format:check"]).toBe("oxfmt --list-different");
+    expect(result["linter:check"]).toBe("oxlint --format=agent");
     expect(result["type:check"]).toBeUndefined();
     expect(result["check"]).toBe(
       "pnpm run format:check && pnpm run linter:check && pnpm run cspell:check && pnpm run tests && pnpm run audit",
@@ -102,7 +102,7 @@ describe("createLefthookResources", () => {
 
     expect(dependencyNames(resources)).toEqual(["lefthook"]);
     expect(content).toContain("  parallel: false");
-    expect(content).toContain("run: bun lint --no-script --fix {staged_files}");
+    expect(content).toContain("run: bun lint --no-script --fix --format=agent {staged_files}");
     expect(content).toContain("run: bun fmt --no-script {staged_files}");
     expect(content).toContain("run: bun x cspell lint {staged_files}");
     expect(content).toContain("run: bun x commitlint --edit {1}");
@@ -399,7 +399,7 @@ describe("composed validation resources", () => {
 
     expect(plan.package.scripts).toMatchObject({
       "format:check": "bun fmt --no-script --check",
-      "linter:check": "bun lint --no-script",
+      "linter:check": "bun lint --no-script --format=agent",
       "cspell:check": "cspell lint .",
       "type:check": "bun check --no-script",
       check:

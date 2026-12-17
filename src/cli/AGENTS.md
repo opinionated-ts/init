@@ -33,7 +33,8 @@ trigger: "Relevant when changing command parsing, interactive prompts, CLI outpu
 
 # Configuration mapping
 
-- Expose every supported configuration setting through Citty arguments.
+- Expose every supported configuration setting through Citty arguments, including agent-guidance generation.
+- Offer agent-guidance generation as a wizard customization, enabled by default.
 - Use comma-separated values for `--ecosystem-packages`.
 - Let the shared configuration schema resolve omitted optional values and reject invalid combinations.
 - Do not support configuration-file loading.

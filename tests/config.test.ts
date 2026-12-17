@@ -33,6 +33,7 @@ describe("projectConfigSchema", () => {
       },
       features: {
         typeCheck: true,
+        agentGuidance: true,
         cspell: true,
         commitlint: true,
         lefthook: true,
@@ -118,6 +119,7 @@ describe("projectConfigSchema", () => {
       },
       features: {
         typeCheck: false,
+        agentGuidance: false,
         cspell: false,
         commitlint: true,
         lefthook: false,
@@ -152,6 +154,7 @@ describe("projectConfigSchema", () => {
       },
       features: {
         typeCheck: false,
+        agentGuidance: false,
         cspell: false,
         commitlint: true,
         lefthook: false,
@@ -197,6 +200,7 @@ describe("projectConfigSchema", () => {
 
     expect(config.features).toEqual({
       typeCheck: true,
+      agentGuidance: true,
       cspell: false,
       commitlint: true,
       lefthook: true,

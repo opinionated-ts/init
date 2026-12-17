@@ -8,6 +8,7 @@ import type {
 import type { ProjectToolchain } from "../toolchain/types";
 
 import { createEcosystemPackageResources } from "./ecosystem";
+import { createPackageAgentGuidance } from "./guidance";
 import { createPackageFiles } from "./resources";
 
 const tsdownVersion = "^0.23.1";
@@ -62,7 +63,11 @@ export function createPackageResources(
       },
       packageManager: `${config.packageManager.name}@${config.packageManager.version}`,
     },
-    files: [...createPackageFiles(config), ...(ecosystemResources.files ?? [])],
+    files: [
+      ...createPackageFiles(config),
+      createPackageAgentGuidance(config, toolchain),
+      ...(ecosystemResources.files ?? []),
+    ],
     dependencies: ecosystemResources.dependencies,
     devDependencies,
     scripts,

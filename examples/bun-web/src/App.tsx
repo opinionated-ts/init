@@ -25,6 +25,9 @@ export function App() {
 
   return (
     <div className={styles["shell"]}>
+      <a className={styles["skip-link"]} href="#main-content">
+        {messages.web.skipLink}
+      </a>
       <SiteHeader />
       <Switch>
         <Route path="/" component={HomePage} />

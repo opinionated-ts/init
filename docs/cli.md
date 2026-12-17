@@ -71,6 +71,7 @@ The CLI validates options through the same configuration schema used by the prog
 | `--linter`                                | `bun`, `oxlint`               | Linter selection.                                                                                       |
 | `--test-runner`                           | `bun`, `vitest`               | Test runner selection.                                                                                  |
 | `--type-check`, `--no-type-check`         | Boolean                       | Enable or disable type checking.                                                                        |
+| `--agent-guidance`, `--no-agent-guidance` | Boolean                       | Generate or omit the root AGENTS.md file; enabled by default.                                           |
 | `--cspell`, `--no-cspell`                 | Boolean                       | Enable or disable spell checking.                                                                       |
 | `--commitlint`, `--no-commitlint`         | Boolean                       | Enable or disable commit-message validation.                                                            |
 | `--lefthook`, `--no-lefthook`             | Boolean                       | Enable or disable Git hooks.                                                                            |
@@ -102,7 +103,7 @@ Bun is the recommended package manager for both runtimes. pnpm remains selectabl
 Additional defaults for both runtimes:
 
 - License: `none`.
-- CSpell, Commitlint, and Lefthook: enabled.
+- Agent guidance (root AGENTS.md), CSpell, Commitlint, and Lefthook: enabled.
 - GitHub Releases: enabled.
 - npm publishing: disabled.
 - Pre-push validation: tests.
@@ -113,9 +114,11 @@ Bun projects use `bun fmt`, `bun lint`, and Bun's type checker with shared Oxfmt
 
 ## Web projects
 
+Validation commands use compact, agent-oriented output: Bun Test uses `--reporter=dots`, Vitest uses `--reporter=dot`, Bun lint and Oxlint use `--format=agent`, and Oxfmt uses `--list-different` to list only files that need formatting.
+
 Web projects are Vite + Preact single-page applications using `wouter-preact`. The generated starter includes a home route, a catch-all application 404, a responsive header/navigation layout, CSS Modules, semantic CSS tokens, Lightning CSS, and Stylelint.
 
-The appearance selector supports `system`, `light`, and `dark`; it defaults to the operating-system preference and persists an explicit selection in browser storage. The starter includes keyboard focus behavior, reduced-motion support, and semantic navigation. It identifies itself as an Opinionated TS web template and does not generate an application `AGENTS.md`.
+The application follows the operating-system color scheme through native CSS `color-scheme`, `light-dark()`, and semantic tokens; it does not add a persisted theme selector. The starter includes a skip link, route-aware document titles and focus, reduced-motion support, and semantic navigation. It identifies itself as an Opinionated TS web template and generates a root `AGENTS.md` describing the actual stack, scripts, routes, and styling conventions. Pass `--no-agent-guidance` to omit that file.
 
 Web projects retain runtime-specific test defaults: Bun Test for Bun and Vitest for Node.js. The package-manager, formatter, linter, test runner, and shared quality features remain independently configurable. GitHub Releases are enabled and npm publishing is disabled by default, matching Package projects.
 

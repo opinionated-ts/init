@@ -80,10 +80,33 @@ describe("Citty CLI command", () => {
     expect(usage).toContain("--runtime-version");
     expect(usage).toContain("--package-manager-version");
     expect(usage).toContain("--no-type-check");
+    expect(usage).toContain("--agent-guidance");
+    expect(usage).toContain("--no-agent-guidance");
     expect(usage).toContain("--no-github-release");
     expect(usage).toContain("--ecosystem-packages");
     expect(usage).toContain("--no-interactive");
     expect(usage).not.toContain("--config");
+  });
+
+  it("enables generated agent guidance when requested explicitly", async () => {
+    await executeCliArguments(
+      [
+        "--project-type",
+        "package",
+        "--name",
+        "guided-package",
+        "--agent-guidance",
+        "--no-interactive",
+      ],
+      true,
+    );
+
+    expect(createProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        project: expect.objectContaining({ name: "guided-package" }),
+        features: expect.objectContaining({ agentGuidance: true }),
+      }),
+    );
   });
 
   it("maps every supported CLI option into the shared configuration contract", async () => {
@@ -114,6 +137,7 @@ describe("Citty CLI command", () => {
         "--test-runner",
         "vitest",
         "--no-type-check",
+        "--no-agent-guidance",
         "--cspell",
         "--no-commitlint",
         "--lefthook",
@@ -141,6 +165,7 @@ describe("Citty CLI command", () => {
         tools: { formatter: "oxfmt", linter: "oxlint", testRunner: "vitest" },
         features: {
           typeCheck: false,
+          agentGuidance: false,
           cspell: true,
           commitlint: false,
           lefthook: true,
@@ -240,17 +265,27 @@ describe("Citty CLI command", () => {
       .mockResolvedValueOnce("oxlint")
       .mockResolvedValueOnce("vitest");
     clack.text.mockResolvedValueOnce("custom-package");
-    clack.confirm.mockResolvedValueOnce(false);
+    clack.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
     clack.multiselect
-      .mockResolvedValueOnce(["packageManager", "linter", "typeCheck", "testRunner"])
+      .mockResolvedValueOnce([
+        "packageManager",
+        "linter",
+        "typeCheck",
+        "testRunner",
+        "agentGuidance",
+      ])
       .mockResolvedValueOnce(["@opinionated-ts/result"]);
 
     await executeCliArguments([], true);
 
     expect(clack.select).toHaveBeenCalledTimes(5);
-    expect(clack.confirm).toHaveBeenCalledTimes(1);
+    expect(clack.confirm).toHaveBeenCalledTimes(2);
     expect(clack.confirm.mock.calls[0]?.[0]).toMatchObject({
       message: messages.cli.prompts.tools.typeCheck.message,
+      initialValue: true,
+    });
+    expect(clack.confirm.mock.calls[1]?.[0]).toMatchObject({
+      message: messages.cli.prompts.tools.agentGuidance.message,
       initialValue: true,
     });
     expect(clack.select.mock.calls[2]?.[0]).toMatchObject({
@@ -263,13 +298,20 @@ describe("Citty CLI command", () => {
     );
     expect(
       clack.multiselect.mock.calls[0]?.[0].options.map((option: { value: string }) => option.value),
-    ).toEqual(["packageManager", "formatter", "linter", "typeCheck", "testRunner"]);
+    ).toEqual([
+      "packageManager",
+      "formatter",
+      "linter",
+      "typeCheck",
+      "testRunner",
+      "agentGuidance",
+    ]);
     expect(promptCalls.at(-1)).toBe(messages.cli.prompts.ecosystemPackages.message);
     expect(createProject).toHaveBeenCalledWith(
       expect.objectContaining({
         packageManager: expect.objectContaining({ name: "pnpm" }),
         tools: expect.objectContaining({ linter: "oxlint", testRunner: "vitest" }),
-        features: expect.objectContaining({ typeCheck: false }),
+        features: expect.objectContaining({ typeCheck: false, agentGuidance: false }),
       }),
     );
   });
@@ -300,7 +342,7 @@ describe("Citty CLI command", () => {
     expect(clack.confirm).not.toHaveBeenCalled();
     expect(
       clack.multiselect.mock.calls[0]?.[0].options.map((option: { value: string }) => option.value),
-    ).toEqual(["packageManager", "linter", "testRunner"]);
+    ).toEqual(["packageManager", "linter", "testRunner", "agentGuidance"]);
     expect(createProject).toHaveBeenCalledWith(
       expect.objectContaining({
         project: expect.objectContaining({

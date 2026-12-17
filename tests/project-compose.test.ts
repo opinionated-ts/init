@@ -11,6 +11,7 @@ const project = {
 
 function createConfig(features?: {
   typeCheck?: boolean;
+  agentGuidance?: boolean;
   cspell?: boolean;
   commitlint?: boolean;
   lefthook?: boolean;
@@ -44,7 +45,14 @@ function createResources(): ProjectResourceBundles {
       files: [{ path: "runtime.txt", content: "bun" }],
     },
     projectType: {
-      files: [{ path: "src/index.ts", content: "export {};" }],
+      files: [
+        { path: "src/index.ts", content: "export {};" },
+        {
+          path: "AGENTS.md",
+          content: "# Generated project guidance",
+          features: [ProjectFeature.AgentGuidance],
+        },
+      ],
       fragments: [
         {
           path: "README.md",
@@ -100,6 +108,7 @@ describe("composeProject", () => {
       { path: "README.md", content: "# Example\n\nGenerated package." },
       { path: "runtime.txt", content: "bun" },
       { path: "src/index.ts", content: "export {};" },
+      { path: "AGENTS.md", content: "# Generated project guidance" },
       { path: ".lefthook.yml", content: "pre-commit:\n  jobs: []" },
       { path: ".github/workflows/release.yml", content: "name: Release" },
     ]);
@@ -159,6 +168,7 @@ describe("composeProject", () => {
   it("omits optional resources when every dependent feature is disabled", () => {
     const config = createConfig({
       typeCheck: false,
+      agentGuidance: false,
       cspell: false,
       commitlint: false,
       lefthook: false,

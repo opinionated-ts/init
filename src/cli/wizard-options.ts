@@ -25,7 +25,8 @@ export type WizardCustomization =
   | "formatter"
   | "linter"
   | "typeCheck"
-  | "testRunner";
+  | "testRunner"
+  | "agentGuidance";
 
 export const projectTypeOptions = supportedProjectTypes.map((value) => ({
   value,
@@ -83,6 +84,11 @@ export const customizationOptions = [
     value: "testRunner",
     label: messages.cli.prompts.customization.options.testRunner.label,
     hint: messages.cli.prompts.customization.options.testRunner.hint,
+  },
+  {
+    value: "agentGuidance",
+    label: messages.cli.prompts.customization.options.agentGuidance.label,
+    hint: messages.cli.prompts.customization.options.agentGuidance.hint,
   },
 ] satisfies { value: WizardCustomization; label: string; hint: string }[];
 

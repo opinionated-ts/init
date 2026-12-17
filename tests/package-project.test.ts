@@ -203,6 +203,7 @@ describe("createPackageResources", () => {
       "tsdown.config.ts",
       "src/index.ts",
       "tests/index.test.ts",
+      "AGENTS.md",
     ]);
   });
 });

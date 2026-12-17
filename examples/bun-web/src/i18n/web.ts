@@ -13,14 +13,7 @@ export const web = {
     overview: "Overview",
     source: "Source code",
   },
-  theme: {
-    label: "Appearance",
-    options: {
-      system: "System",
-      light: "Light",
-      dark: "Dark",
-    },
-  },
+  skipLink: "Skip to main content",
   home: {
     eyebrow: "Opinionated TS · Web starter",
     title: "A considered starting point for the web.",

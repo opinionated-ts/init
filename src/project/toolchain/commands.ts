@@ -9,31 +9,31 @@ const formatterCommands = {
   },
   oxfmt: {
     fix: "oxfmt --write",
-    check: "oxfmt --check",
+    check: "oxfmt --list-different",
   },
 } as const;
 
 const linterCommands = {
   bun: {
-    fix: "bun lint --no-script --fix",
-    check: "bun lint --no-script",
+    fix: "bun lint --no-script --fix --format=agent",
+    check: "bun lint --no-script --format=agent",
   },
   oxlint: {
-    fix: "oxlint --fix",
-    check: "oxlint",
+    fix: "oxlint --fix --format=agent",
+    check: "oxlint --format=agent",
   },
 } as const;
 
 const testRunnerCommands = {
   bun: {
-    run: "bun test",
-    watch: "bun test --watch",
-    coverage: "bun test --coverage",
+    run: "bun test --reporter=dots",
+    watch: "bun test --watch --reporter=dots",
+    coverage: "bun test --coverage --reporter=dots",
   },
   vitest: {
-    run: "vitest run",
-    watch: "vitest",
-    coverage: "vitest run --coverage",
+    run: "vitest run --reporter=dot",
+    watch: "vitest --reporter=dot",
+    coverage: "vitest run --coverage --reporter=dot",
   },
 } as const;
 

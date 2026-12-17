@@ -2,7 +2,7 @@ pre-commit:
   parallel: false
   commands:
     lint:
-      run: bun lint --no-script --fix {staged_files}
+      run: bun lint --no-script --fix --format=agent {staged_files}
       glob: "*.{ts,tsx,js,jsx}"
       stage_fixed: true
     format:

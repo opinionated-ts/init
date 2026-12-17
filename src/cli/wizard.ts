@@ -48,6 +48,8 @@ function getCustomizationOptions(config: PartialProjectConfigInput) {
         return config.tools?.linter === undefined;
       case "typeCheck":
         return config.features?.typeCheck === undefined;
+      case "agentGuidance":
+        return config.features?.agentGuidance === undefined;
       case "testRunner":
         return config.tools?.testRunner === undefined;
       default:
@@ -114,6 +116,7 @@ export async function promptForProjectConfig(
     },
     features: {
       typeCheck: initialConfig.features?.typeCheck,
+      agentGuidance: initialConfig.features?.agentGuidance,
     },
   });
 
@@ -123,6 +126,7 @@ export async function promptForProjectConfig(
     `${messages.cli.prompts.defaults.linter}: ${defaults.tools.linter}`,
     `${messages.cli.prompts.defaults.typeCheck}: ${defaults.features.typeCheck ? messages.cli.prompts.defaults.enabled : messages.cli.prompts.defaults.disabled}`,
     `${messages.cli.prompts.defaults.testRunner}: ${defaults.tools.testRunner}`,
+    `${messages.cli.prompts.defaults.agentGuidance}: ${defaults.features.agentGuidance ? messages.cli.prompts.defaults.enabled : messages.cli.prompts.defaults.disabled}`,
   ].join("\n");
 
   const runtimeLabel = runtimeOptions.find((option) => option.value === runtime)?.label ?? runtime;
@@ -205,6 +209,17 @@ export async function promptForProjectConfig(
     return cancelWizard();
   }
 
+  const agentGuidance = isSelected(selectedCustomizations, "agentGuidance")
+    ? await p.confirm({
+        message: messages.cli.prompts.tools.agentGuidance.message,
+        initialValue: defaults.features.agentGuidance,
+      })
+    : undefined;
+
+  if (p.isCancel(agentGuidance)) {
+    return cancelWizard();
+  }
+
   let ecosystemPackages = initialConfig.ecosystemPackages;
 
   if (ecosystemPackages === undefined) {
@@ -252,6 +267,7 @@ export async function promptForProjectConfig(
       features: {
         ...initialConfig.features,
         ...(typeCheck === undefined ? {} : { typeCheck }),
+        ...(agentGuidance === undefined ? {} : { agentGuidance }),
       },
       ecosystemPackages,
     },

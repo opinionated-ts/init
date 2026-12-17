@@ -2,7 +2,7 @@ pre-commit:
   parallel: false
   commands:
     lint:
-      run: oxlint --fix {staged_files}
+      run: oxlint --fix --format=agent {staged_files}
       glob: "*.{ts,tsx,js,jsx}"
       stage_fixed: true
     format:

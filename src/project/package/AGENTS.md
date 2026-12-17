@@ -15,6 +15,7 @@ trigger: "Relevant when changing package metadata, package entry points, exports
 - Add release resources only when release.github or release.npm is enabled; GitHub Releases are enabled by default and npm publishing is disabled by default for both runtimes.
 - Include the Semantic Release core and each destination plugin only when required by the selected release features; omit all release resources and dependencies when both targets are disabled.
 - Use OIDC Trusted Publishing only when npm publishing is enabled.
+- Generate a package-specific root AGENTS.md by default; honor the shared agentGuidance feature opt-out.
 - Contribute package-specific scripts only when they are not part of the shared script set.
 - Return additional file definitions to the shared project composer.
 

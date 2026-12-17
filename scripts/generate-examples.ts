@@ -81,7 +81,7 @@ async function generateExample(
 }
 
 async function formatExample(runtime: ExampleRuntime, type: ExampleProjectType): Promise<void> {
-  await executeFile("bun", ["run", "format:fix"], {
+  await executeFile("bun", ["x", "oxfmt", "--write"], {
     cwd: join(examplesDirectory, `${runtime}-${type}`),
     windowsHide: true,
   });

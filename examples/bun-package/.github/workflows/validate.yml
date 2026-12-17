@@ -57,7 +57,7 @@ jobs:
           }
 
           start_check format bun fmt --no-script --check
-          start_check lint bun lint --no-script
+          start_check lint bun lint --no-script --format=agent
           start_check spelling bun x cspell lint .
           start_check type bun check --no-script
           start_check commitlint bun x commitlint --from="$BASE_SHA" --to="$HEAD_SHA" --verbose

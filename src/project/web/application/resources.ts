@@ -3,8 +3,10 @@ import type { ProjectFileResource, ProjectResourceSet } from "@/project/resource
 
 import { web } from "@/i18n/en/web";
 
+import type { ProjectToolchain } from "../../toolchain/types";
+
+import { createWebAgentGuidance } from "./guidance";
 import { createWebReadme } from "./readme";
-import { createThemeResources } from "./theme";
 
 function createApp(): ProjectFileResource {
   return {
@@ -36,6 +38,7 @@ export function App() {
 
   return (
     <div className={styles["shell"]}>
+      <a className={styles["skip-link"]} href="#main-content">{messages.web.skipLink}</a>
       <SiteHeader />
       <Switch>
         <Route path="/" component={HomePage} />
@@ -57,7 +60,6 @@ function createSiteHeader(): ProjectFileResource {
     path: "src/components/SiteHeader.tsx",
     content: `import { Link } from "wouter-preact";
 
-import { ThemeSelector } from "../features/theme/ThemeSelector";
 import { messages } from "../i18n";
 import styles from "./SiteHeader.module.css";
 
@@ -86,7 +88,6 @@ export function SiteHeader() {
           </a>
         </nav>
 
-        <ThemeSelector />
       </div>
     </header>
   );
@@ -105,7 +106,7 @@ import styles from "./HomePage.module.css";
 
 export function HomePage() {
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} id="main-content" tabIndex={-1}>
       <section className={styles["hero"]} aria-labelledby="page-title">
         <p className={styles["eyebrow"]}>
           <span className={styles["eyebrow-mark"]} aria-hidden="true" />
@@ -178,7 +179,7 @@ import styles from "./NotFoundPage.module.css";
 
 export function NotFoundPage() {
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} id="main-content" tabIndex={-1}>
       <section className={styles["content"]} aria-labelledby="page-title">
         <p className={styles["code"]}>{messages.web.notFound.code}</p>
         <h1 className={styles["title"]} id="page-title" tabIndex={-1}>{messages.web.notFound.title}</h1>
@@ -232,15 +233,44 @@ export const messages = { web } as const;
   };
 }
 
+function createStarterTests(config: ProjectConfig): ProjectFileResource {
+  const { testImport, testFunction } =
+    config.tools.testRunner === "bun"
+      ? { testImport: 'import { expect, test } from "bun:test";', testFunction: "test" }
+      : { testImport: 'import { expect, it } from "vitest";', testFunction: "it" };
+
+  return {
+    path: "src/i18n/web.test.ts",
+    content: `${testImport}
+
+import { web } from "./web";
+
+${testFunction}("provides the branded starter homepage content", () => {
+  expect(web.home.eyebrow).toContain("Opinionated TS");
+  expect(web.home.title).toBeTruthy();
+});
+
+${testFunction}("provides the not-found and skip-navigation content", () => {
+  expect(web.notFound.code).toContain("404");
+  expect(web.skipLink).toBe("Skip to main content");
+});
+`,
+  };
+}
+
 /** Returns the Preact application as focused, reusable file resources. */
-export function createWebApplicationResources(config: ProjectConfig): ProjectResourceSet {
+export function createWebApplicationResources(
+  config: ProjectConfig,
+  toolchain: ProjectToolchain,
+): ProjectResourceSet {
   return {
     files: [
       createMessages(),
       createMessageIndex(),
+      createStarterTests(config),
       createApp(),
       createSiteHeader(),
-      ...createThemeResources(config),
+      createWebAgentGuidance(config, toolchain),
       createHomePage(),
       createNotFoundPage(),
       createApplicationEntry(),

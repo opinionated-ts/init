@@ -1,6 +1,5 @@
 import { Link } from "wouter-preact";
 
-import { ThemeSelector } from "../features/theme/ThemeSelector";
 import { messages } from "../i18n";
 import styles from "./SiteHeader.module.css";
 
@@ -34,8 +33,6 @@ export function SiteHeader() {
             </span>
           </a>
         </nav>
-
-        <ThemeSelector />
       </div>
     </header>
   );

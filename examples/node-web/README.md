@@ -22,7 +22,8 @@ This repository was generated from the **Opinionated TS web template**.
 
 - Preact and wouter-preact provide the client-side application and routing.
 - CSS Modules keep component styles local; global CSS defines tokens and document defaults.
-- The theme selector supports system, light, and dark preferences and remembers the selection in browser storage.
+- The application follows the operating-system color scheme through native CSS color-scheme and light-dark().
+- AGENTS.md records the generated stack, scripts, routes, and styling conventions. Disable it with --no-agent-guidance.
 - The catch-all route renders the application 404 page.
 
 ## Static hosting
