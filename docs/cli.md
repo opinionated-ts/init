@@ -4,7 +4,7 @@
 
 ## Requirements
 
-The CLI runs on Bun 1.4.0 or newer and requires Git. It can generate projects targeting either Bun or Node.js.
+The CLI runs on Bun 1.4.0 or newer and requires Git. It generates Package and Web projects targeting either Bun or Node.js.
 
 Run the interactive setup:
 
@@ -22,8 +22,8 @@ bun x @opinionated-ts/init --help
 
 The wizard collects the required project information in four steps:
 
-1. **Project type:** version 1 currently offers Package, the only implemented generator.
-2. **Project name:** the required package name and output directory name.
+1. **Project type:** choose Package or Web. Desktop is recognized but not yet available.
+2. **Project name:** the required project name and output directory name.
 3. **Runtime:** Bun or Node.js.
 4. **Defaults and customization:** review the selected runtime's recommended package manager, formatter, linter, type checking, and test runner. Select only the settings to customize; leave the selection empty to accept every default.
 
@@ -35,7 +35,7 @@ The wizard does not ask for a description or license. Supply either through CLI 
 bun x @opinionated-ts/init --description "A reusable TypeScript package." --license MIT
 ```
 
-The description is included in generated package metadata and README when provided. License defaults to `none`; `MIT` and `Apache-2.0` generate their respective LICENSE files.
+The description is included in generated project metadata and README when provided. License defaults to `none`; `MIT` and `Apache-2.0` generate their respective LICENSE files.
 
 ## Execution modes
 
@@ -56,31 +56,31 @@ The CLI validates options through the same configuration schema used by the prog
 
 ## Arguments
 
-| Argument                                  | Values / alias                | Description                                                                                                   |
-| ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `--project-type`                          | `package`, `web`, `desktop`   | Project type. Only `package` is implemented in version 1; other recognized types return an unavailable error. |
-| `--name`                                  | `<name>`, `-n`                | Required project/package name.                                                                                |
-| `--description`                           | `<text>`                      | Optional description for generated metadata and README.                                                       |
-| `--destination`                           | `<path>`, `-d`                | Existing parent directory for the generated project. Defaults to the current directory.                       |
-| `--license`                               | `MIT`, `Apache-2.0`, `none`   | Project license. Defaults to `none`.                                                                          |
-| `--runtime`                               | `bun`, `node`                 | Target runtime.                                                                                               |
-| `--runtime-version`                       | `<version>`                   | Exact runtime version override.                                                                               |
-| `--package-manager`                       | `bun`, `pnpm`                 | Package manager.                                                                                              |
-| `--package-manager-version`               | `<version>`                   | Exact package-manager version override.                                                                       |
-| `--formatter`                             | `bun`, `oxfmt`                | Formatter selection.                                                                                          |
-| `--linter`                                | `bun`, `oxlint`               | Linter selection.                                                                                             |
-| `--test-runner`                           | `bun`, `vitest`               | Test runner selection.                                                                                        |
-| `--type-check`, `--no-type-check`         | Boolean                       | Enable or disable type checking.                                                                              |
-| `--cspell`, `--no-cspell`                 | Boolean                       | Enable or disable spell checking.                                                                             |
-| `--commitlint`, `--no-commitlint`         | Boolean                       | Enable or disable commit-message validation.                                                                  |
-| `--lefthook`, `--no-lefthook`             | Boolean                       | Enable or disable Git hooks.                                                                                  |
-| `--github-release`, `--no-github-release` | Boolean                       | Enable or disable GitHub Releases.                                                                            |
-| `--npm-publish`, `--no-npm-publish`       | Boolean                       | Enable or disable npm publishing.                                                                             |
-| `--pre-push`                              | `tests`, `coverage`           | Validation to run before pushing.                                                                             |
-| `--ecosystem-packages`                    | Comma-separated package names | Opinionated TS packages to include, for example `@opinionated-ts/result,@opinionated-ts/error-factory`.       |
-| `--interactive`, `--no-interactive`       | Boolean                       | Allow or disable prompts when required arguments are missing. Defaults to interactive.                        |
-| `--help`                                  |                               | Display help.                                                                                                 |
-| `--version`                               |                               | Display the installed CLI version.                                                                            |
+| Argument                                  | Values / alias                | Description                                                                                             |
+| ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--project-type`                          | `package`, `web`, `desktop`   | Project type. Package and Web are supported; Desktop returns an unavailable error.                      |
+| `--name`                                  | `<name>`, `-n`                | Required project name.                                                                                  |
+| `--description`                           | `<text>`                      | Optional description for generated metadata and README.                                                 |
+| `--destination`                           | `<path>`, `-d`                | Existing parent directory for the generated project. Defaults to the current directory.                 |
+| `--license`                               | `MIT`, `Apache-2.0`, `none`   | Project license. Defaults to `none`.                                                                    |
+| `--runtime`                               | `bun`, `node`                 | Target runtime.                                                                                         |
+| `--runtime-version`                       | `<version>`                   | Exact runtime version override.                                                                         |
+| `--package-manager`                       | `bun`, `pnpm`                 | Package manager.                                                                                        |
+| `--package-manager-version`               | `<version>`                   | Exact package-manager version override.                                                                 |
+| `--formatter`                             | `bun`, `oxfmt`                | Formatter selection.                                                                                    |
+| `--linter`                                | `bun`, `oxlint`               | Linter selection.                                                                                       |
+| `--test-runner`                           | `bun`, `vitest`               | Test runner selection.                                                                                  |
+| `--type-check`, `--no-type-check`         | Boolean                       | Enable or disable type checking.                                                                        |
+| `--cspell`, `--no-cspell`                 | Boolean                       | Enable or disable spell checking.                                                                       |
+| `--commitlint`, `--no-commitlint`         | Boolean                       | Enable or disable commit-message validation.                                                            |
+| `--lefthook`, `--no-lefthook`             | Boolean                       | Enable or disable Git hooks.                                                                            |
+| `--github-release`, `--no-github-release` | Boolean                       | Enable or disable GitHub Releases.                                                                      |
+| `--npm-publish`, `--no-npm-publish`       | Boolean                       | Enable or disable npm publishing.                                                                       |
+| `--pre-push`                              | `tests`, `coverage`           | Validation to run before pushing.                                                                       |
+| `--ecosystem-packages`                    | Comma-separated package names | Opinionated TS packages to include, for example `@opinionated-ts/result,@opinionated-ts/error-factory`. |
+| `--interactive`, `--no-interactive`       | Boolean                       | Allow or disable prompts when required arguments are missing. Defaults to interactive.                  |
+| `--help`                                  |                               | Display help.                                                                                           |
+| `--version`                               |                               | Display the installed CLI version.                                                                      |
 
 Positive and negative boolean forms are explicit. For example, pass `--no-cspell` to disable CSpell or `--npm-publish` to enable npm publishing.
 
@@ -91,11 +91,13 @@ Omitted settings are resolved centrally by the shared configuration schema.
 | Setting         | Bun runtime | Node.js runtime |
 | --------------- | ----------- | --------------- |
 | Runtime version | `1.4.4`     | `26.13.0`       |
-| Package manager | Bun `1.4.4` | pnpm `12.19.0`  |
+| Package manager | Bun `1.4.4` | Bun `1.4.4`     |
 | Formatter       | Bun         | Oxfmt           |
 | Linter          | Bun         | Oxlint          |
 | Test runner     | Bun         | Vitest          |
 | Type checking   | Enabled     | Enabled         |
+
+Bun is the recommended package manager for both runtimes. pnpm remains selectable through the wizard, CLI arguments, or programmatic API.
 
 Additional defaults for both runtimes:
 
@@ -108,6 +110,16 @@ Additional defaults for both runtimes:
 The wizard initially selects compatible recommended Opinionated TS packages in its final package picker. In argument-only execution, the package list remains empty unless `--ecosystem-packages` is supplied.
 
 Bun projects use `bun fmt`, `bun lint`, and Bun's type checker with shared Oxfmt/Oxlint-compatible configuration files. Node.js projects invoke Oxfmt and Oxlint directly when selected and include the corresponding development dependencies.
+
+## Web projects
+
+Web projects are Vite + Preact single-page applications using `wouter-preact`. The generated starter includes a home route, a catch-all application 404, a responsive header/navigation layout, CSS Modules, semantic CSS tokens, Lightning CSS, and Stylelint.
+
+The appearance selector supports `system`, `light`, and `dark`; it defaults to the operating-system preference and persists an explicit selection in browser storage. The starter includes keyboard focus behavior, reduced-motion support, and semantic navigation. It identifies itself as an Opinionated TS web template and does not generate an application `AGENTS.md`.
+
+Web projects retain runtime-specific test defaults: Bun Test for Bun and Vitest for Node.js. The package-manager, formatter, linter, test runner, and shared quality features remain independently configurable. GitHub Releases are enabled and npm publishing is disabled by default, matching Package projects.
+
+The generated `public/_redirects` file provides a Netlify-style SPA fallback. Other static hosts may require an equivalent rewrite of unknown paths to `/index.html`; an application 404 route does not guarantee that the host returns an HTTP 404 status.
 
 ## Generated project
 
