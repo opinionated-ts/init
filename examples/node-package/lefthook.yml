@@ -10,20 +10,20 @@ pre-commit:
       glob: "*.{js,jsx,ts,tsx,json,css,md,yml}"
       stage_fixed: true
     spellcheck:
-      run: pnpm exec cspell lint {staged_files}
+      run: bun x cspell lint {staged_files}
       glob: "*.{js,jsx,ts,tsx,json,css,md,mdx,yml,yaml,html,svg}"
 
 commit-msg:
   commands:
     commitlint:
-      run: pnpm exec commitlint --edit {1}
+      run: bun x commitlint --edit {1}
 
 pre-push:
   parallel: true
   commands:
     tests:
-      run: pnpm run tests
+      run: bun run tests
     audit:
-      run: pnpm run audit
+      run: bun run audit
     type-check:
-      run: pnpm run linter:check
+      run: bun run linter:check

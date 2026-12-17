@@ -47,6 +47,7 @@ export function createValidationResources(config: ProjectConfig): ProjectResourc
 export default defineConfig({
   version: "0.2",
   language: "en",
+  words: ["commitlint", "lightningcss", "nums", "tsgolint", "wouter"],
   ignorePaths: ["node_modules/**", "dist/**"],
 });
 `,

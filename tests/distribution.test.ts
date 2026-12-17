@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { cliVersion } from "@/cli/version";
@@ -15,6 +15,8 @@ const executeFile = promisify(execFile);
 const projectRoot = process.cwd();
 const distDirectory = join(projectRoot, "dist");
 const cliBundlePath = join(distDirectory, "cli.mjs");
+let gitConfigDirectory = "";
+let gitConfigPath = "";
 
 type RuntimeName = "bun" | "node";
 const generatedManifestSchema = z.object({
@@ -59,6 +61,7 @@ async function generateCliProject(runtime: RuntimeName, license: "none" | "MIT")
         windowsHide: true,
         env: {
           ...process.env,
+          GIT_CONFIG_GLOBAL: gitConfigPath,
           GIT_AUTHOR_NAME: "CLI integration test",
           GIT_AUTHOR_EMAIL: "cli-integration@example.invalid",
           GIT_COMMITTER_NAME: "CLI integration test",
@@ -85,10 +88,21 @@ async function generateCliProject(runtime: RuntimeName, license: "none" | "MIT")
 }
 
 beforeAll(async () => {
+  gitConfigDirectory = await mkdtemp(join(tmpdir(), "opinionated-ts-distribution-"));
+  gitConfigPath = join(gitConfigDirectory, "gitconfig");
+  await writeFile(
+    gitConfigPath,
+    "[user]\n\tname = CLI integration test\n\temail = cli-integration@example.invalid\n",
+  );
+
   await executeFile("bun", ["run", "build"], {
     cwd: projectRoot,
     windowsHide: true,
   });
+});
+
+afterAll(async () => {
+  await rm(gitConfigDirectory, { recursive: true, force: true });
 });
 
 describe("published package", () => {
@@ -206,7 +220,7 @@ describe("published package", () => {
         expect(manifest).not.toHaveProperty("license");
         expect(files).not.toContain("LICENSE");
       } else {
-        expect(manifest.packageManager).toBe("pnpm@12.19.0");
+        expect(manifest.packageManager).toBe("bun@1.4.4");
         expect(manifest.scripts["format:fix"]).toBe("oxfmt --write");
         expect(manifest.scripts["linter:check"]).toBe("oxlint");
         expect(manifest.scripts).not.toHaveProperty("type:check");
@@ -223,7 +237,7 @@ describe("published package", () => {
 
   it.each([
     { runtime: "bun", packageManager: "bun@1.4.4" },
-    { runtime: "node", packageManager: "pnpm@12.19.0" },
+    { runtime: "node", packageManager: "bun@1.4.4" },
   ] as const)(
     "keeps the committed $runtime example aligned with default settings",
     async ({ runtime, packageManager }) => {

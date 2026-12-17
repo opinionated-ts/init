@@ -35,12 +35,10 @@ jobs:
         with:
           node-version-file: package.json
           package-manager-cache: false
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6.1.0
-        with:
-          run_install: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: pnpm install
+        run: bun install
       - name: Set up Node.js for Semantic Release and npm
         uses: actions/setup-node@v7
         with:

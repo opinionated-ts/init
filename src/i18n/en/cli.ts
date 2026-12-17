@@ -11,12 +11,16 @@ export const cli = {
           label: "Package",
           hint: "Reusable packages and libraries.",
         },
+        web: {
+          label: "Web",
+          hint: "Vite and Preact web applications.",
+        },
       },
     },
     packageName: {
-      message: "Step 2 of 4 — What is the package name?",
-      placeholder: "my-package",
-      required: "A package name is required.",
+      message: "Step 2 of 4 — What is the project name?",
+      placeholder: "my-project",
+      required: "A project name is required.",
     },
     runtime: {
       message: "Step 3 of 4 — Which runtime should the project use?",
@@ -106,7 +110,7 @@ export const cli = {
       help: "Display help information.",
       version: "Display the installed version.",
       projectType: "Project type to generate.",
-      name: "Required project or package name.",
+      name: "Required project name.",
       description: "Optional project description included in generated metadata and README.",
       destination: "Existing parent directory for the generated project.",
       license: "Project license; defaults to none.",
@@ -146,7 +150,7 @@ export const cli = {
     missingProjectName:
       "Project name is required. Provide it with --name <name> or run in an interactive terminal.",
     projectTypeUnavailable:
-      'The "{projectType}" project type is not available yet. Choose Package to continue.',
+      'The "{projectType}" project type is not available yet. Choose Package or Web to continue.',
     creationFailed: "Project creation failed.",
   },
   results: {

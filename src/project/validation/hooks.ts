@@ -9,7 +9,17 @@ import type { ProjectToolchain } from "../toolchain/types";
 
 const lefthookVersion = "^2.1.17";
 
-function createLefthookConfig(config: ProjectConfig, toolchain: ProjectToolchain): string {
+interface AdditionalPreCommitCommand {
+  name: string;
+  command: string;
+  glob: string;
+}
+
+function createLefthookConfig(
+  config: ProjectConfig,
+  toolchain: ProjectToolchain,
+  additionalPreCommit: readonly AdditionalPreCommitCommand[],
+): string {
   const { exec, run } = toolchain.packageManager.commands;
   const lines = [
     "pre-commit:",
@@ -24,6 +34,15 @@ function createLefthookConfig(config: ProjectConfig, toolchain: ProjectToolchain
     '      glob: "*.{js,jsx,ts,tsx,json,css,md,yml}"',
     "      stage_fixed: true",
   ];
+
+  for (const command of additionalPreCommit) {
+    lines.push(
+      `    ${command.name}:`,
+      `      run: ${command.command}`,
+      `      glob: "${command.glob}"`,
+      "      stage_fixed: true",
+    );
+  }
 
   if (config.features.cspell) {
     lines.push(
@@ -65,6 +84,7 @@ function createLefthookConfig(config: ProjectConfig, toolchain: ProjectToolchain
 export function createLefthookResources(
   config: ProjectConfig,
   toolchain: ProjectToolchain,
+  additionalPreCommit: readonly AdditionalPreCommitCommand[] = [],
 ): ProjectResourceSet {
   if (!config.features.lefthook) {
     return {};
@@ -73,7 +93,7 @@ export function createLefthookResources(
   const files: ProjectFileResource[] = [
     {
       path: "lefthook.yml",
-      content: createLefthookConfig(config, toolchain),
+      content: createLefthookConfig(config, toolchain, additionalPreCommit),
     },
   ];
   const devDependencies: ProjectDependencyResource[] = [

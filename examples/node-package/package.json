@@ -23,15 +23,15 @@
     "tests": "vitest run",
     "tests:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "audit": "pnpm audit",
-    "audit:fix": "pnpm audit --fix",
+    "audit": "bun audit",
+    "audit:fix": "bun audit fix",
     "cspell:check": "cspell lint .",
-    "check": "pnpm run format:check && pnpm run linter:check && pnpm run cspell:check && pnpm run tests && pnpm run audit",
-    "fix": "pnpm run linter:fix && pnpm run format:fix",
+    "check": "bun run format:check && bun run linter:check && bun run cspell:check && bun run tests && bun run audit",
+    "fix": "bun run linter:fix && bun run format:fix",
     "release": "semantic-release",
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "start": "pnpm run build && node ./dist/index.mjs"
+    "start": "bun run build && node ./dist/index.mjs"
   },
   "dependencies": {
     "@opinionated-ts/result": "^1.0.0"
@@ -58,5 +58,5 @@
   "engines": {
     "node": "26.13.0"
   },
-  "packageManager": "pnpm@12.19.0"
+  "packageManager": "bun@1.4.4"
 }

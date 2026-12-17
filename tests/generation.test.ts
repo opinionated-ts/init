@@ -148,7 +148,7 @@ describe("generateProject", () => {
 
     if (!result.ok) {
       expect(result.error.code).toBe(ProjectGenerationErrorCode.DestinationExists);
-      expect(result.error.message).toContain("folder with the package name already exists");
+      expect(result.error.message).toContain("folder with the project name already exists");
     }
 
     expect(await readdir(projectDirectory)).toEqual([]);

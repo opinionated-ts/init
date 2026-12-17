@@ -4,7 +4,7 @@ export const api = {
     invalidConfiguration:
       "Project configuration is invalid: {details}. Correct these options and try again.",
     projectTypeUnavailable:
-      'The "{projectType}" project type is not available yet. Select "package" to create a supported project.',
+      'The "{projectType}" project type is not available yet. Select "package" or "web" to create a supported project.',
     unsupportedTool:
       'The "{tool}" tool is not supported with the "{runtime}" runtime and "{packageManager}" package manager. Select Bun as the runtime or package manager, or choose a compatible tool.',
     toolchainResolutionFailed:

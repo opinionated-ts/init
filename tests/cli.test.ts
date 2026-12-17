@@ -196,7 +196,7 @@ describe("Citty CLI command", () => {
     expect(clack.select).toHaveBeenCalledTimes(2);
     expect(clack.select.mock.calls[0]?.[0]).toMatchObject({
       message: messages.cli.prompts.projectType.message,
-      options: [{ value: "package" }],
+      options: [{ value: "package" }, { value: "web" }],
     });
     expect(clack.text).toHaveBeenCalledTimes(1);
     expect(clack.text.mock.calls[0]?.[0].message).toBe(messages.cli.prompts.packageName.message);
@@ -330,7 +330,7 @@ describe("Citty CLI command", () => {
       "@opinionated-ts/result",
     ]);
     expect(clack.note).toHaveBeenCalledWith(
-      expect.stringContaining("Package manager: pnpm"),
+      expect.stringContaining("Package manager: bun"),
       messages.cli.prompts.defaults.title("Node.js"),
     );
     expect(clack.multiselect.mock.calls[1]?.[0].initialValues).toEqual(["@opinionated-ts/result"]);

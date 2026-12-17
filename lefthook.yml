@@ -2,3 +2,12 @@
 # npm/pnpm/yarn, verify the resolved path to `@opinionated-ts/config` still matches.
 extends:
   - ./node_modules/@opinionated-ts/config/lefthook.yml
+
+pre-commit:
+  jobs:
+    - name: format and lint
+      group:
+        jobs:
+          - name: lint
+            exclude:
+              - examples/**
