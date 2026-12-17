@@ -19,7 +19,7 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Implement `package` and `web`; return an actionable not-yet-available error for `desktop` before generation.
 - Keep `supportedProjectTypes` limited to types with working generators; use it for wizard options while `projectTypes` retains recognized CLI/schema values.
 
-# Version 1 options
+# Project options
 
 - Support package and web projects with Bun or Node.js; Bun is the recommended runtime default.
 - Treat runtime and package manager as independent configuration options; validate their compatibility.
