@@ -211,7 +211,7 @@ describe("published package", () => {
       if (runtime === "bun") {
         expect(manifest.packageManager).toBe("bun@1.4.4");
         expect(manifest.scripts["format:fix"]).toBe("bun fmt --no-script");
-        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script");
+        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script --format=agent");
         expect(manifest.scripts["type:check"]).toBe("bun check --no-script");
         expect(manifest.devDependencies).not.toHaveProperty("oxfmt");
         expect(manifest.devDependencies).not.toHaveProperty("oxlint");
@@ -222,7 +222,7 @@ describe("published package", () => {
       } else {
         expect(manifest.packageManager).toBe("bun@1.4.4");
         expect(manifest.scripts["format:fix"]).toBe("oxfmt --write");
-        expect(manifest.scripts["linter:check"]).toBe("oxlint");
+        expect(manifest.scripts["linter:check"]).toBe("oxlint --format=agent");
         expect(manifest.scripts).not.toHaveProperty("type:check");
         expect(manifest.devDependencies).toHaveProperty("oxfmt");
         expect(manifest.devDependencies).toHaveProperty("oxlint");
@@ -254,10 +254,10 @@ describe("published package", () => {
       expect(files).not.toContain(".git");
 
       if (runtime === "bun") {
-        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script");
+        expect(manifest.scripts["linter:check"]).toBe("bun lint --no-script --format=agent");
         expect(manifest.devDependencies).not.toHaveProperty("oxlint");
       } else {
-        expect(manifest.scripts["linter:check"]).toBe("oxlint");
+        expect(manifest.scripts["linter:check"]).toBe("oxlint --format=agent");
         expect(manifest.devDependencies).toHaveProperty("oxlint");
       }
     },

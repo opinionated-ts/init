@@ -33,6 +33,7 @@ export default defineConfig({
     "wouter",
     "wpwg",
     "cjwv",
+    "WCAG",
     // Custom words here
   ],
 

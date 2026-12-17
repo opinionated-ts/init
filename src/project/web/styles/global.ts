@@ -109,17 +109,6 @@ export function createGlobalStyles(): ProjectFileResource {
     --motion-fast: 160ms;
   }
 
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
-
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-  }
-
-  :root[data-theme="system"] {
-    color-scheme: light dark;
-  }
 }
 
 @layer base {

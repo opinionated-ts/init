@@ -36,6 +36,7 @@ export const cli = {
       linter: "Linter",
       typeCheck: "Type checking",
       testRunner: "Test runner",
+      agentGuidance: "Generated AGENTS.md",
       enabled: "enabled",
       disabled: "disabled",
     },
@@ -62,6 +63,10 @@ export const cli = {
         testRunner: {
           label: "Test runner",
           hint: "Choose the test runner for the project.",
+        },
+        agentGuidance: {
+          label: "Project agent guidance",
+          hint: "Generate a root AGENTS.md with the project's stack, scripts, and architecture.",
         },
       },
     },
@@ -97,6 +102,9 @@ export const cli = {
           vitest: "Vitest",
         },
       },
+      agentGuidance: {
+        message: "Generate a root AGENTS.md for this project?",
+      },
     },
     ecosystemPackages: {
       message: "Which Opinionated TS packages should be included?",
@@ -123,6 +131,8 @@ export const cli = {
       testRunner: "Test runner to configure.",
       typeCheck: "Enable type checking.",
       noTypeCheck: "Disable type checking.",
+      agentGuidance: "Generate a root AGENTS.md with project-specific guidance.",
+      noAgentGuidance: "Do not generate a root AGENTS.md.",
       cspell: "Enable spell checking.",
       noCspell: "Disable spell checking.",
       commitlint: "Enable commit-message validation.",

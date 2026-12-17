@@ -12,7 +12,7 @@ export function createWebResources(
   toolchain: ProjectToolchain,
 ): ProjectResourceSet {
   const foundation = createWebFoundationResources(config, toolchain);
-  const application = createWebApplication(config);
+  const application = createWebApplication(config, toolchain);
 
   return {
     ...foundation,

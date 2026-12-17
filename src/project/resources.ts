@@ -1,5 +1,6 @@
 export const ProjectFeature = {
   TypeCheck: "typeCheck",
+  AgentGuidance: "agentGuidance",
   CSpell: "cspell",
   Commitlint: "commitlint",
   Lefthook: "lefthook",

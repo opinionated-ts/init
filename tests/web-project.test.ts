@@ -20,6 +20,7 @@ function createConfig(
     testRunner?: "bun" | "vitest";
     ecosystemPackages?: ("@opinionated-ts/result" | "@opinionated-ts/error-factory")[];
     license?: "MIT" | "Apache-2.0" | "none";
+    agentGuidance?: boolean;
   } = {},
 ) {
   return normalizeProjectConfig({
@@ -27,6 +28,9 @@ function createConfig(
     ...(options.runtime ? { runtime: { name: options.runtime } } : {}),
     ...(options.packageManager ? { packageManager: { name: options.packageManager } } : {}),
     ...(options.testRunner ? { tools: { testRunner: options.testRunner } } : {}),
+    ...(options.agentGuidance === undefined
+      ? {}
+      : { features: { agentGuidance: options.agentGuidance } }),
     ...(options.ecosystemPackages ? { ecosystemPackages: options.ecosystemPackages } : {}),
   });
 }
@@ -73,10 +77,25 @@ describe("createWebResources", () => {
     );
     expect(fileContent(resources, "vite.config.ts")).toContain('transformer: "lightningcss"');
     expect(fileContent(resources, "vite.config.ts")).toContain('cssMinify: "lightningcss"');
-    expect(fileContent(resources, "index.html")).toContain("data-theme-storage-key");
+    expect(fileContent(resources, "index.html")).toContain(
+      '<meta name="color-scheme" content="light dark" />',
+    );
+    expect(fileContent(resources, "index.html")).not.toContain("localStorage");
+    expect(fileContent(resources, "AGENTS.md")).toContain("wouter-preact");
+    expect(fileContent(resources, "src/App.tsx")).toContain("messages.web.skipLink");
+    expect(fileContent(resources, "src/i18n/web.ts")).toContain("Skip to main content");
     expect(fileContent(resources, "README.md")).toContain(project.description);
     expect(fileContent(resources, "public/_redirects")).toBe("/* /index.html 200\n");
-    expect(resources.files?.some((file) => file.path === "AGENTS.md")).toBe(false);
+    expect(resources.files?.some((file) => file.path === "AGENTS.md")).toBe(true);
+  });
+
+  it("omits generated agent guidance when disabled", () => {
+    const config = createConfig({ agentGuidance: false });
+    const resources = createWebResources(config, resolveProjectToolchain(config));
+
+    expect(resources.files?.find((file) => file.path === "AGENTS.md")?.features).toContain(
+      "agentGuidance",
+    );
   });
 
   it("uses layered CSS tokens and explicit component selectors", () => {
@@ -104,8 +123,8 @@ describe("createWebResources", () => {
 
     expect(fileContent(bun, "tsconfig.json")).toContain('"types": ["vite/client","bun"]');
     expect(fileContent(node, "tsconfig.json")).toContain('"types": ["vite/client","node"]');
-    expect(fileContent(bun, "src/features/theme/preference.test.ts")).toContain('from "bun:test"');
-    expect(fileContent(node, "src/features/theme/preference.test.ts")).toContain('from "vitest"');
+    expect(fileContent(bun, "src/i18n/web.test.ts")).toContain('from "bun:test"');
+    expect(fileContent(node, "src/i18n/web.test.ts")).toContain('from "vitest"');
     expect(bunConfig.tools.testRunner).toBe("bun");
     expect(nodeConfig.tools.testRunner).toBe("vitest");
     expect(nodeConfig.packageManager.name).toBe("bun");
@@ -116,8 +135,10 @@ describe("createWebResources", () => {
       packageManager: "bun",
       testRunner: "bun",
     });
-    expect(resolveProjectToolchain(bunWithVitest).commands.tests).toBe("vitest run");
-    expect(resolveProjectToolchain(nodeWithBunTest).commands.tests).toBe("bun test");
+    expect(resolveProjectToolchain(bunWithVitest).commands.tests).toBe("vitest run --reporter=dot");
+    expect(resolveProjectToolchain(nodeWithBunTest).commands.tests).toBe(
+      "bun test --reporter=dots",
+    );
 
     const bunVitestResources = createWebResources(
       bunWithVitest,
@@ -128,12 +149,8 @@ describe("createWebResources", () => {
       resolveProjectToolchain(nodeWithBunTest),
     );
 
-    expect(fileContent(bunVitestResources, "src/features/theme/preference.test.ts")).toContain(
-      'from "vitest"',
-    );
-    expect(fileContent(nodeBunTestResources, "src/features/theme/preference.test.ts")).toContain(
-      'from "bun:test"',
-    );
+    expect(fileContent(bunVitestResources, "src/i18n/web.test.ts")).toContain('from "vitest"');
+    expect(fileContent(nodeBunTestResources, "src/i18n/web.test.ts")).toContain('from "bun:test"');
     expect(fileContent(nodeBunTestResources, "tsconfig.json")).toContain(
       '"types": ["vite/client","node","bun"]',
     );

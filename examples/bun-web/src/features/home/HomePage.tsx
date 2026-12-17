@@ -5,7 +5,7 @@ import styles from "./HomePage.module.css";
 
 export function HomePage() {
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} id="main-content" tabIndex={-1}>
       <section className={styles["hero"]} aria-labelledby="page-title">
         <p className={styles["eyebrow"]}>
           <span className={styles["eyebrow-mark"]} aria-hidden="true" />

@@ -29,7 +29,8 @@ trigger: "Relevant when changing config-file support, configuration types, defau
 - Treat project.destination as the existing parent directory; generation creates a project-name directory inside it.
 - Allow formatter, linter, and test runner overrides independently.
 - Make every supported option configurable through CLI arguments and the programmatic API, including combinations omitted from the wizard.
-- Enable CSpell, Commitlint, and Lefthook by default with independent opt-outs.
+- Enable agent guidance, CSpell, Commitlint, and Lefthook by default with independent opt-outs.
+- Expose agent-guidance generation through --agent-guidance and --no-agent-guidance in the CLI and programmatic API.
 - Treat release.github and release.npm as independent features. Default GitHub Releases to enabled and npm publishing to disabled for both runtimes.
 - Include Semantic Release only when at least one release target is enabled; disabling both removes all release support.
 - Make every optional generated feature configurable through CLI arguments and the programmatic API.

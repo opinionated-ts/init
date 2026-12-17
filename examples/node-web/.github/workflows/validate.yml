@@ -61,8 +61,8 @@ jobs:
             check_process_ids+=("$!")
           }
 
-          start_check format oxfmt --check
-          start_check lint oxlint
+          start_check format oxfmt --list-different
+          start_check lint oxlint --format=agent
           start_check spelling bun x cspell lint .
           start_check commitlint bun x commitlint --from="$BASE_SHA" --to="$HEAD_SHA" --verbose
           start_check stylelint bun run stylelint:check
