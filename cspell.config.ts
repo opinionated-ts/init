@@ -17,6 +17,7 @@ export default defineConfig({
   words: [
     ...cspellConfig.words,
     "argjson",
+    "blinkmacsystemfont",
     "Citty",
     "citty",
     "endgroup",
@@ -24,9 +25,12 @@ export default defineConfig({
     "fjjh",
     "gvrf",
     "hqgx",
+    "lightningcss",
     "mhqm",
     "rfgr",
     "rgjp",
+    "Segoe",
+    "wouter",
     "wpwg",
     "cjwv",
     // Custom words here

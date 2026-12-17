@@ -2,10 +2,10 @@ export const config = {
   errors: {
     unknownOption: "The configuration contains an unsupported option.",
     missingProject: "Project configuration is required.",
-    missingPackageName: "A package name is required.",
-    invalidPackageName: "Enter a valid npm package name.",
+    missingPackageName: "A project name is required.",
+    invalidPackageName: "Enter a valid project name.",
     invalidDestination: "Enter a valid destination path.",
-    unsupportedProjectType: "Only package projects are supported.",
+    unsupportedProjectType: "The selected project type is not currently supported.",
     unsupportedRuntime: "The selected runtime is not supported.",
     unsupportedPackageManager: "The selected package manager is not supported.",
     incompatiblePackageManager: "The selected package manager is not supported by this runtime.",

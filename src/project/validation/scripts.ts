@@ -3,10 +3,16 @@ import type { ProjectResourceSet, ProjectScriptResource } from "@/project/resour
 
 import type { ProjectToolchain } from "../toolchain/types";
 
-/** Returns package scripts resolved from the selected toolchain and enabled features. */
+interface AdditionalValidationScripts {
+  checks?: readonly string[];
+  fixes?: readonly string[];
+}
+
+/** Returns shared validation scripts plus any project-type-specific checks and fixes. */
 export function createValidationScripts(
   config: ProjectConfig,
   toolchain: ProjectToolchain,
+  additional: AdditionalValidationScripts = {},
 ): ProjectResourceSet {
   const run = toolchain.packageManager.commands.run;
   const scripts: ProjectScriptResource[] = [
@@ -20,7 +26,7 @@ export function createValidationScripts(
     { name: "audit", command: toolchain.commands.audit },
     { name: "audit:fix", command: toolchain.commands.auditFix },
   ];
-  const checks = ["format:check", "linter:check"];
+  const checks = ["format:check", "linter:check", ...(additional.checks ?? [])];
 
   if (config.features.cspell) {
     scripts.push({ name: "cspell:check", command: "cspell lint ." });
@@ -40,7 +46,11 @@ export function createValidationScripts(
     },
     {
       name: "fix",
-      command: [`${run} linter:fix`, `${run} format:fix`].join(" && "),
+      command: [
+        `${run} linter:fix`,
+        ...(additional.fixes ?? []).map((script) => `${run} ${script}`),
+        `${run} format:fix`,
+      ].join(" && "),
     },
   );
 

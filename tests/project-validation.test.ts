@@ -203,30 +203,31 @@ describe("createValidationWorkflowResources", () => {
     expect(content).toContain("start_check audit bun audit");
   });
 
-  it("reads Node.js and pnpm versions from generated package metadata", () => {
+  it("reads Node.js and Bun versions from generated package metadata", () => {
     const content = validationWorkflow({ runtime: { name: "node" } });
 
     expect(content).toContain("uses: actions/setup-node@v7");
     expect(content).toContain("node-version-file: package.json");
     expect(content).toContain("package-manager-cache: false");
-    expect(content).toContain("uses: pnpm/action-setup@v6.1.0");
-    expect(content).toContain("cache_dependency_path: pnpm-lock.yaml");
-    expect(content).toContain("run: pnpm install");
+    expect(content).toContain("uses: oven-sh/setup-bun@v2");
+    expect(content).toContain("path: ~/.bun/install/cache");
+    expect(content).toContain("run: bun install");
     expect(content).toContain("start_check lint oxlint");
     expect(content).not.toContain("start_check type ");
-    expect(content).not.toContain("uses: oven-sh/setup-bun@v2");
+    expect(content).not.toContain("uses: pnpm/action-setup@v6.1.0");
   });
 
-  it("sets up both runtimes when Node.js uses Bun as its package manager", () => {
+  it("sets up Node.js and pnpm when pnpm is selected explicitly", () => {
     const content = validationWorkflow({
       runtime: { name: "node" },
-      packageManager: { name: "bun" },
+      packageManager: { name: "pnpm" },
     });
 
     expect(content).toContain("node-version-file: package.json");
-    expect(content).toContain("uses: oven-sh/setup-bun@v2");
-    expect(content).toContain("path: ~/.bun/install/cache");
-    expect(content).not.toContain("pnpm/action-setup");
+    expect(content).toContain("uses: pnpm/action-setup@v6.1.0");
+    expect(content).toContain("cache_dependency_path: pnpm-lock.yaml");
+    expect(content).toContain("run: pnpm install");
+    expect(content).not.toContain("uses: oven-sh/setup-bun@v2");
   });
 
   it("sets up Bun and pnpm independently", () => {

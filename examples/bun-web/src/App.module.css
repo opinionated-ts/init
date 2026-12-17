@@ -1,0 +1,27 @@
+@layer components {
+  .shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer {
+    width: min(100% - var(--space-12), var(--layout-content));
+    margin: auto auto 0;
+    padding: var(--space-8) 0 var(--space-10);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+  }
+
+  @media (width <= 38rem) {
+    .footer {
+      width: min(100% - var(--space-8), var(--layout-content));
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+  }
+}

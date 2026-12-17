@@ -51,10 +51,10 @@ export interface ProjectPackageManifest {
   version: string;
   description?: string;
   type: "module";
-  main: string;
-  module: string;
-  types: string;
-  exports: Record<
+  main?: string;
+  module?: string;
+  types?: string;
+  exports?: Record<
     string,
     | string
     | {
@@ -62,7 +62,7 @@ export interface ProjectPackageManifest {
         import: string;
       }
   >;
-  files: readonly string[];
+  files?: readonly string[];
   license?: "MIT" | "Apache-2.0";
   engines: Record<string, string>;
   packageManager: string;

@@ -18,6 +18,7 @@ import { createLefthookResources } from "@/project/validation/hooks";
 import { createValidationResources } from "@/project/validation/resources";
 import { createValidationScripts } from "@/project/validation/scripts";
 import { createValidationWorkflowResources } from "@/project/validation/workflows";
+import { createWebResources } from "@/project/web";
 
 /** Stable error codes returned by the project creation API. */
 export const ProjectCreationErrorCode = {
@@ -66,7 +67,7 @@ const compositionMessages = {
  * Creates a local project without invoking the CLI or requiring terminal interaction.
  *
  * Configuration is validated and normalized using the same contract as the CLI.
- * Version 1 supports `package` projects; `web` and `desktop` return an explicit
+ * `package` and `web` projects are supported; `desktop` returns an explicit
  * unavailable result. Successful creation initializes local Git but does not
  * install dependencies or create a remote repository.
  *
@@ -116,7 +117,7 @@ export async function createProject(
     );
   }
 
-  if (config.project.type !== "package") {
+  if (config.project.type !== "package" && config.project.type !== "web") {
     return error(
       new ProjectCreationError(
         ProjectCreationErrorCode.ProjectTypeUnavailable,
@@ -159,9 +160,31 @@ export async function createProject(
 
   try {
     const validation = createValidationResources(config);
-    const hooks = createLefthookResources(config, toolchain);
-    const scripts = createValidationScripts(config, toolchain);
-    const workflows = createValidationWorkflowResources(config, toolchain);
+    const webProject = config.project.type === "web";
+    const hooks = createLefthookResources(
+      config,
+      toolchain,
+      webProject
+        ? [{ name: "stylelint", command: "stylelint --fix {staged_files}", glob: "*.css" }]
+        : [],
+    );
+    const scripts = createValidationScripts(
+      config,
+      toolchain,
+      webProject ? { checks: ["stylelint:check"], fixes: ["stylelint:fix"] } : undefined,
+    );
+    const workflows = createValidationWorkflowResources(
+      config,
+      toolchain,
+      webProject
+        ? [
+            {
+              name: "stylelint",
+              command: `${toolchain.packageManager.commands.run} stylelint:check`,
+            },
+          ]
+        : [],
+    );
 
     const bundles: ProjectResourceBundles = {
       shared: {
@@ -171,7 +194,10 @@ export async function createProject(
         workflows: workflows.workflows,
       },
       runtime: createToolchainResources(config, toolchain),
-      projectType: createPackageResources(config, toolchain),
+      projectType:
+        config.project.type === "package"
+          ? createPackageResources(config, toolchain)
+          : createWebResources(config, toolchain),
     };
 
     plan = composeProject(config, bundles);

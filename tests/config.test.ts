@@ -68,8 +68,8 @@ describe("projectConfigSchema", () => {
       version: "26.13.0",
     });
     expect(config.packageManager).toEqual({
-      name: "pnpm",
-      version: "12.19.0",
+      name: "bun",
+      version: "1.4.4",
     });
     expect(config.tools).toEqual({
       formatter: "oxfmt",

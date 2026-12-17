@@ -30,14 +30,17 @@ jobs:
         with:
           node-version-file: package.json
           package-manager-cache: false
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6.1.0
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Cache Bun package store
+        uses: actions/cache@v6
         with:
-          run_install: false
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock', 'bun.lockb', 'package.json') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
       - name: Install dependencies
-        run: pnpm install
+        run: bun install
       - name: Run validations
         shell: bash
         env:
@@ -60,10 +63,10 @@ jobs:
 
           start_check format oxfmt --check
           start_check lint oxlint
-          start_check spelling pnpm exec cspell lint .
-          start_check commitlint pnpm exec commitlint --from="$BASE_SHA" --to="$HEAD_SHA" --verbose
-          start_check tests pnpm run tests
-          start_check audit pnpm audit
+          start_check spelling bun x cspell lint .
+          start_check commitlint bun x commitlint --from="$BASE_SHA" --to="$HEAD_SHA" --verbose
+          start_check tests bun run tests
+          start_check audit bun audit
 
           status=0
           for index in "${!check_process_ids[@]}"; do

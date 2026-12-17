@@ -225,11 +225,11 @@ describe("composed package projects", () => {
     expect(plan.package).toMatchObject({
       name: "@example/hello",
       description: "A small example package.",
-      packageManager: "pnpm@12.19.0",
+      packageManager: "bun@1.4.4",
       scripts: {
         build: "tsdown",
         dev: "tsdown --watch",
-        start: "pnpm run build && node ./dist/index.mjs",
+        start: "bun run build && node ./dist/index.mjs",
         check: expect.any(String),
       },
       devDependencies: {

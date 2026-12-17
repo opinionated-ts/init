@@ -5,7 +5,16 @@ import type { ProjectToolchain } from "../toolchain/types";
 
 import { createReleaseWorkflowResource } from "./releases";
 
-function createValidationScript(config: ProjectConfig, toolchain: ProjectToolchain): string {
+interface AdditionalValidationCheck {
+  name: string;
+  command: string;
+}
+
+function createValidationScript(
+  config: ProjectConfig,
+  toolchain: ProjectToolchain,
+  additionalChecks: readonly AdditionalValidationCheck[],
+): string {
   const { exec, run } = toolchain.packageManager.commands;
   const checks = [
     "start_check format " + toolchain.commands.formatCheck,
@@ -32,6 +41,7 @@ function createValidationScript(config: ProjectConfig, toolchain: ProjectToolcha
   }
 
   checks.push(
+    ...additionalChecks.map((check) => "start_check " + check.name + " " + check.command),
     "start_check " + config.validation.prePush + " " + run + " " + config.validation.prePush,
     "start_check audit " + toolchain.commands.audit,
   );
@@ -75,6 +85,7 @@ function createValidationScript(config: ProjectConfig, toolchain: ProjectToolcha
 export function createValidationWorkflowResources(
   config: ProjectConfig,
   toolchain: ProjectToolchain,
+  additionalChecks: readonly AdditionalValidationCheck[] = [],
 ): ProjectResourceSet {
   const runtimeSetup = [];
 
@@ -150,7 +161,7 @@ export function createValidationWorkflowResources(
     "          BASE_SHA: ${{ github.event.pull_request.base.sha }}",
     "          HEAD_SHA: ${{ github.event.pull_request.head.sha }}",
     "        run: |",
-    ...createValidationScript(config, toolchain)
+    ...createValidationScript(config, toolchain, additionalChecks)
       .split("\n")
       .map((line) => "          " + line),
     ...(config.features.release.github || config.features.release.npm

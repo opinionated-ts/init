@@ -3,7 +3,7 @@
 ## Installation
 
 ```sh
-pnpm add node-package
+bun add node-package
 ```
 
 ## Usage

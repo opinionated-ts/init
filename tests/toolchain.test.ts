@@ -95,18 +95,18 @@ describe("resolveProjectToolchain", () => {
       engines: { node: "26.13.0" },
     });
     expect(toolchain.packageManager).toMatchObject({
-      name: "pnpm",
-      version: "12.19.0",
-      manifestValue: "pnpm@12.19.0",
+      name: "bun",
+      version: "1.4.4",
+      manifestValue: "bun@1.4.4",
       commands: {
-        install: "pnpm install",
-        add: "pnpm add",
-        addDev: "pnpm add -D",
-        remove: "pnpm remove",
-        run: "pnpm run",
-        exec: "pnpm exec",
-        audit: "pnpm audit",
-        auditFix: "pnpm audit --fix",
+        install: "bun install",
+        add: "bun add",
+        addDev: "bun add -d",
+        remove: "bun remove",
+        run: "bun run",
+        exec: "bun x",
+        audit: "bun audit",
+        auditFix: "bun audit fix",
       },
     });
     expect(toolchain.tools).toEqual({
@@ -122,8 +122,8 @@ describe("resolveProjectToolchain", () => {
       tests: "vitest run",
       testsWatch: "vitest",
       coverage: "vitest run --coverage",
-      audit: "pnpm audit",
-      auditFix: "pnpm audit --fix",
+      audit: "bun audit",
+      auditFix: "bun audit fix",
     });
     expect(toolchain.capabilities.typeCheck).toEqual({
       enabled: true,
