@@ -20,6 +20,15 @@ export default defineConfig({
     "Citty",
     "citty",
     "endgroup",
+    "ffhw",
+    "fjjh",
+    "gvrf",
+    "hqgx",
+    "mhqm",
+    "rfgr",
+    "rgjp",
+    "wpwg",
+    "cjwv",
     // Custom words here
   ],
 
