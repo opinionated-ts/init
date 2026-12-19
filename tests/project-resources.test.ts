@@ -88,6 +88,12 @@ describe("createToolchainResources", () => {
       'ignorePatterns: ["dist/**", "coverage/**"]',
     );
     expect(fileContent(resources, "vitest.config.ts")).toContain('provider: "v8"');
+    expect(resources.devDependencies).toEqual(
+      expect.arrayContaining([
+        { name: "vitest", version: "^5.0.3" },
+        { name: "@vitest/coverage-v8", version: "^5.0.3" },
+      ]),
+    );
     expect(dependencyNames(resources)).toEqual([
       "oxfmt",
       "oxlint",

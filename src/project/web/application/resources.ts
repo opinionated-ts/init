@@ -201,8 +201,8 @@ function createApplicationEntry(): ProjectFileResource {
     path: "src/main.tsx",
     content: `import { render } from "preact";
 
-import { App } from "./App";
 import "./styles/global.css";
+import { App } from "./App";
 
 const root = document.getElementById("app");
 

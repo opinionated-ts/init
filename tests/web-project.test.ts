@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { normalizeProjectConfig } from "@/config";
+import { composeProject } from "@/project/compose";
 import { resolveProjectToolchain } from "@/project/toolchain";
 import { createLefthookResources } from "@/project/validation/hooks";
 import { createValidationScripts } from "@/project/validation/scripts";
@@ -83,28 +84,35 @@ describe("createWebResources", () => {
     expect(fileContent(resources, "index.html")).not.toContain("localStorage");
     expect(fileContent(resources, "AGENTS.md")).toContain("wouter-preact");
     expect(fileContent(resources, "src/App.tsx")).toContain("messages.web.skipLink");
+    const entry = fileContent(resources, "src/main.tsx") ?? "";
+    expect(entry.indexOf('import "./styles/global.css";')).toBeLessThan(
+      entry.indexOf('import { App } from "./App";'),
+    );
     expect(fileContent(resources, "src/i18n/web.ts")).toContain("Skip to main content");
     expect(fileContent(resources, "README.md")).toContain(project.description);
     expect(fileContent(resources, "public/_redirects")).toBe("/* /index.html 200\n");
-    expect(resources.files?.some((file) => file.path === "AGENTS.md")).toBe(true);
+    const plan = composeProject(config, { shared: {}, runtime: {}, projectType: resources });
+    expect(plan.files.some((file) => file.path === "AGENTS.md")).toBe(true);
   });
 
   it("omits generated agent guidance when disabled", () => {
     const config = createConfig({ agentGuidance: false });
     const resources = createWebResources(config, resolveProjectToolchain(config));
+    const plan = composeProject(config, { shared: {}, runtime: {}, projectType: resources });
 
-    expect(resources.files?.find((file) => file.path === "AGENTS.md")?.features).toContain(
-      "agentGuidance",
-    );
+    expect(plan.files.some((file) => file.path === "AGENTS.md")).toBe(false);
   });
 
   it("uses layered CSS tokens and explicit component selectors", () => {
     const config = createConfig();
     const resources = createWebResources(config, resolveProjectToolchain(config));
+    const appStyles = fileContent(resources, "src/App.module.css");
     const globalStyles = fileContent(resources, "src/styles/global.css");
     const pageStyles = fileContent(resources, "src/features/home/HomePage.module.css");
     const headerStyles = fileContent(resources, "src/components/SiteHeader.module.css");
 
+    expect(appStyles?.match(/\.skip-link\s*\{/g)).toHaveLength(1);
+    expect(appStyles?.match(/\.skip-link:focus\s*\{/g)).toHaveLength(1);
     expect(globalStyles).toContain("@layer reset, tokens, base, components, overrides;");
     expect(globalStyles).toContain("--layout-content: 70rem");
     expect(globalStyles).toContain("--space-12: 3rem");

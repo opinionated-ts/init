@@ -84,7 +84,7 @@ export default defineConfig({
       },
       {
         name: `@vitest/coverage-${coverageProvider}`,
-        version: "5.0.3",
+        version: "^5.0.3",
       },
     );
   }
